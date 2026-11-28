@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 
+import { OwnerPanelGallery } from "@/components/home/OwnerPanelGallery";
 import { business } from "@/config/business";
 
 function shotExists(src: string): boolean {
@@ -31,32 +32,7 @@ export function OwnerControlSection() {
           {panel.description}
         </p>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-2">
-          {shots.map((shot) => (
-            <figure
-              key={shot.src}
-              className={[
-                "owner-panel-card overflow-hidden rounded-[1.6rem] border bg-white/70",
-                taller ? "border-[#e7e5e4]" : "border-(--inverse)/10",
-              ].join(" ")}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={shot.src}
-                alt={shot.alt}
-                width={1440}
-                height={900}
-                className="aspect-[16/10] w-full object-cover object-top"
-              />
-              <figcaption className="px-6 py-5">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-(--p-8b725f)">
-                  {shot.label}
-                </p>
-                <p className="mt-2 font-serif text-2xl text-(--heading)">{shot.caption}</p>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
+        <OwnerPanelGallery shots={shots} taller={taller} />
       </div>
     </section>
   );
