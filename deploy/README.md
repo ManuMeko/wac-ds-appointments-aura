@@ -43,7 +43,7 @@ sudo chown "$USER":"$USER" /opt/wac-ds
 git clone <url-del-repositorio> /opt/wac-ds
 cd /opt/wac-ds/deploy
 cp .env.example .env
-chmod +x backup.sh
+chmod +x backup.sh create-owner.sh
 openssl rand -base64 48
 ```
 
@@ -79,7 +79,25 @@ docker compose exec api bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET 
 
 Desde fuera, `https://api.example.com/actuator/health` debe responder `UP` cuando el DNS y el certificado ya están listos.
 
-## 4. Copia diaria
+## 4. Usuario OWNER
+
+Con el perfil `prod` la API no crea usuarios. `APP_BOOTSTRAP_DEV_OWNER_ENABLED` se queda en `false`.
+
+Cuando `api` y `postgres` ya están en marcha:
+
+```bash
+cd /opt/wac-ds/deploy
+chmod +x create-owner.sh
+./create-owner.sh
+```
+
+Pide el email, el negocio (`aura-studio` o `motorline-taller`) y la contraseña dos veces. La contraseña no se muestra, no entra en el historial y no se guarda en ningún fichero. No lo lances con `bash -x`. Hace falta `python3` del sistema, sin paquetes añadidos: solo extrae de la imagen de la API el jar `spring-security-crypto` y calcula el hash con su `BCrypt`, coste 12 y prefijo `$2a$`, el mismo `BCryptPasswordEncoder` del login. La contraseña tiene que tener entre 12 y 72 caracteres y no pasar de 72 bytes UTF-8.
+
+El upsert entra por `docker compose exec -T postgres`. Si el email es nuevo, crea el usuario activo, con el email verificado, y la membership `OWNER`. El nombre queda `Owner` / `Aura Studio` o `Owner` / `Motorline`. Si ese email ya es de ese negocio, cambia el hash, deja el rol en `OWNER`, reactiva la cuenta y revoca los refresh tokens abiertos. No cambia el nombre que ya tuviera. Si el email ya está en el otro negocio, no escribe nada: el login entra por la membership activa más antigua.
+
+El slug tiene que existir en `businesses` y estar activo. Flyway no inserta Aura ni Motorline. Los SQL de `infra/seed` no se aplican solos en el VPS.
+
+## 5. Copia diaria
 
 ```bash
 crontab -e
@@ -103,9 +121,9 @@ docker compose start api
 
 Sustituye el nombre del fichero. `POSTGRES_USER` y `POSTGRES_DB` salen de `.env` si antes haces `set -a && source .env && set +a`.
 
-## 5. Qué queda cerrado en producción
+## 6. Qué queda cerrado en producción
 
 - El perfil Spring es `prod`. Sin `JWT_SECRET`, o con un secreto corto, repetitivo o igual al de desarrollo, la API no arranca.
-- El bootstrap del OWNER de desarrollo queda apagado. Encenderlo también impide el arranque.
+- El bootstrap del OWNER de desarrollo queda apagado. Encenderlo también impide el arranque. El OWNER de producción se crea con `create-owner.sh`.
 - `POST /api/v1/auth/login` y `POST /api/v1/public/bookings` admiten 10 peticiones por minuto y por IP. El contador vive en memoria de ese proceso. Cancelar o reprogramar una reserva no entra en ese límite.
 - La salud pública es `GET /actuator/health`, sin detalles de la base.
