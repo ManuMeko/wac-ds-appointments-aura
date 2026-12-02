@@ -52,7 +52,6 @@ if [[ -z "$(docker compose ps --status running -q api)" || -z "$(docker compose 
 fi
 
 work_dir=""
-copied_to_api=0
 owner_password=""
 owner_password_again=""
 password_hash=""
@@ -60,11 +59,6 @@ password_hash=""
 cleanup() {
   stty echo 2>/dev/null || true
   unset owner_password owner_password_again password_hash
-  if [[ "$copied_to_api" -eq 1 ]]; then
-    docker compose exec -T --user root api \
-      rm -f /tmp/HashOwnerPassword.class /tmp/spring-security-crypto.jar \
-      >/dev/null 2>&1 || true
-  fi
   if [[ -n "$work_dir" && -d "$work_dir" ]]; then
     rm -rf "$work_dir"
   fi
@@ -157,29 +151,57 @@ yv66vgAAAEEAYgoAAgADBwAEDAAFAAYBABBqYXZhL2xhbmcvT2JqZWN0AQAGPGluaXQ+AQADKClWCQAI
 """))
 PY
 
-docker compose cp "$work_dir/HashOwnerPassword.class" api:/tmp/HashOwnerPassword.class
-docker compose cp "$work_dir/spring-security-crypto.jar" api:/tmp/spring-security-crypto.jar
-copied_to_api=1
+# La imagen de producción es un JRE: no hay javac, y el usuario app no puede
+# leer ficheros de /tmp creados por el daemon. El hash usa el java de esa
+# imagen, con el jar extraído de BOOT-INF/lib, en un contenedor nuevo.
+hash_dir="$work_dir/hash"
+mkdir -p "$hash_dir"
+mv "$work_dir/HashOwnerPassword.class" "$hash_dir/HashOwnerPassword.class"
+mv "$work_dir/spring-security-crypto.jar" "$hash_dir/spring-security-crypto.jar"
+chmod 755 "$hash_dir"
+chmod 644 "$hash_dir/HashOwnerPassword.class" "$hash_dir/spring-security-crypto.jar"
+
+api_image="$(docker inspect --format '{{.Image}}' "$api_cid")"
 
 set +e
 password_hash="$(
   printf '%s' "$owner_password" \
-    | docker compose exec -T api \
-      java -cp /tmp:/tmp/spring-security-crypto.jar HashOwnerPassword \
+    | docker run --rm -i \
+        --entrypoint java \
+        -v "$hash_dir:/hash:ro" \
+        "$api_image" \
+        -cp /hash:/hash/spring-security-crypto.jar \
+        HashOwnerPassword \
       2>"$work_dir/hash.err"
 )"
 hash_status=$?
 set -e
-unset owner_password
 
 if [[ "$hash_status" -ne 0 ]]; then
-  if [[ "$hash_status" -eq 2 ]] || grep -q 'password-length' "$work_dir/hash.err"; then
+  if grep -q 'password-length' "$work_dir/hash.err" 2>/dev/null; then
     echo "La contraseña tiene que tener entre 12 y 72 caracteres y no más de 72 bytes UTF-8." >&2
   else
+    if [[ -s "$work_dir/hash.err" ]]; then
+      printf '%s' "$owner_password" | python3 -c '
+import pathlib, sys
+secret = sys.stdin.buffer.read()
+err = pathlib.Path(sys.argv[1]).read_bytes()
+if secret:
+    err = err.replace(secret, b"[redacted]")
+sys.stdout.buffer.write(err)
+if err and not err.endswith(b"\n"):
+    sys.stdout.buffer.write(b"\n")
+' "$work_dir/hash.err" >&2 || true
+    else
+      echo "java terminó con código ${hash_status} y sin mensaje." >&2
+    fi
     echo "No se ha podido generar el hash." >&2
   fi
+  unset owner_password
   exit 1
 fi
+
+unset owner_password
 
 password_hash="${password_hash//$'\r'/}"
 password_hash="${password_hash//$'\n'/}"
