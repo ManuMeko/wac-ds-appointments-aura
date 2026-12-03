@@ -102,6 +102,7 @@ export function SiteFooter() {
                 {item.label}
               </a>
             ))}
+            <BusinessAccessLink className="inline-flex items-center gap-1.5 transition-colors duration-200 hover:text-(--p-bcb1aa)" />
           </div>
         </div>
 
@@ -233,6 +234,7 @@ function TallerFooter() {
                 {item.label}
               </a>
             ))}
+            <BusinessAccessLink className="inline-flex items-center gap-1.5" />
           </nav>
           <p className="home-footer-credit">
             Digital experience by{" "}
@@ -244,6 +246,33 @@ function TallerFooter() {
       </footer>
       <BackToTop />
     </>
+  );
+}
+
+function BusinessAccessLink({ className }: { className?: string }) {
+  return (
+    <a href="/business/login" className={className}>
+      <LockIcon />
+      Acceso negocio
+    </a>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="size-[1em] shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="5" y="11" width="14" height="9" rx="1.5" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
   );
 }
 
