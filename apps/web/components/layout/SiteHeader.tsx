@@ -130,6 +130,52 @@ function MenuIcon() {
   );
 }
 
+function LockIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-3.5 w-3.5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="5" y="11" width="14" height="9" rx="1.5" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
+
+function businessAccessClass(aura: boolean, onVideo: boolean, mobile = false) {
+  const focus =
+    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+
+  if (mobile) {
+    return aura
+      ? `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#6b5344] bg-white text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 hover:bg-[#f8f1e9] ${focus} focus-visible:outline-[#8b6d59]`
+      : `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#f97316] bg-[#1c1917] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#fff7ed] transition-colors duration-200 hover:bg-[#292524] ${focus} focus-visible:outline-[#f97316]`;
+  }
+
+  const base =
+    "group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border px-3.5 text-[11px] font-semibold uppercase tracking-[0.14em] backdrop-blur-md transition-[transform,background-color,border-color,color] duration-200 hover:-translate-y-px md:px-4";
+
+  if (aura && onVideo) {
+    return `${base} border-[#f8f1e9]/45 bg-[#29231f]/75 text-[#fffaf6] hover:bg-[#29231f]/88 ${focus} focus-visible:outline-[#f8f1e9]`;
+  }
+
+  if (aura) {
+    return `${base} border-[#8b6d59]/40 bg-[#f8f1e9]/85 text-[#3f342c] hover:bg-[#efe4d8] ${focus} focus-visible:outline-[#8b6d59]`;
+  }
+
+  if (onVideo) {
+    return `${base} border-white/35 bg-black/65 text-white hover:border-[#f97316] hover:text-[#ffedd5] ${focus} focus-visible:outline-[#f97316]`;
+  }
+
+  return `${base} border-[#1c1917]/20 bg-white/70 text-[#1c1917] hover:border-[#f97316] hover:text-[#9a3412] ${focus} focus-visible:outline-[#c2410c]`;
+}
+
 function CloseIcon() {
   return (
     <svg
@@ -276,6 +322,15 @@ export function SiteHeader({
         <div className="hidden items-center gap-3 sm:flex">
           <SlotCount onVideo={onVideo} />
           <a
+            href="/business/login"
+            aria-label="Acceso negocio"
+            data-on-video={onVideo ? "true" : "false"}
+            className={`header-business ${businessAccessClass(aura, onVideo)}`}
+          >
+            <LockIcon />
+            <span className="hidden md:inline">Acceso negocio</span>
+          </a>
+          <a
             href={PUBLIC_BOOKING_HREF}
             data-magnetic={aura ? "" : undefined}
             className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-(--button-bg) px-6 text-[11px] font-semibold uppercase tracking-[0.18em] !text-(--button-text) shadow-[0_8px_24px_rgba(44,38,34,0.14)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-(--p-4b3d34) hover:shadow-[0_12px_30px_rgba(44,38,34,0.20)]"
@@ -321,7 +376,7 @@ export function SiteHeader({
         className={[
           "overflow-hidden border-t border-(--p-2d2824)/10 bg-(--canvas) transition-all duration-300 sm:hidden",
           mobileMenuOpen
-            ? "max-h-[520px] opacity-100"
+            ? "max-h-[680px] opacity-100"
             : "pointer-events-none max-h-0 opacity-0",
         ].join(" ")}
       >
@@ -358,6 +413,16 @@ export function SiteHeader({
             <span className="transition-transform duration-300 group-hover:translate-x-1">
               <ArrowIcon />
             </span>
+          </a>
+
+          <a
+            href="/business/login"
+            onClick={closeMobileMenu}
+            data-mobile="true"
+            className={`header-business ${businessAccessClass(aura, false, true)}`}
+          >
+            <LockIcon />
+            Acceso negocio
           </a>
 
           <div className="mt-6 border-t border-(--heading)/10 pt-5">

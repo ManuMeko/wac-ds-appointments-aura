@@ -102,7 +102,7 @@ export function SiteFooter() {
                 {item.label}
               </a>
             ))}
-            <BusinessAccessLink className="inline-flex items-center gap-1.5 transition-colors duration-200 hover:text-(--p-bcb1aa)" />
+            <BusinessAccessLink />
           </div>
         </div>
 
@@ -234,7 +234,7 @@ function TallerFooter() {
                 {item.label}
               </a>
             ))}
-            <BusinessAccessLink className="inline-flex items-center gap-1.5" />
+            <BusinessAccessLink />
           </nav>
           <p className="home-footer-credit">
             Digital experience by{" "}
@@ -249,9 +249,14 @@ function TallerFooter() {
   );
 }
 
-function BusinessAccessLink({ className }: { className?: string }) {
+function BusinessAccessLink() {
+  const taller = business.theme === "taller";
+
   return (
-    <a href="/business/login" className={className}>
+    <a
+      href="/business/login"
+      className={taller ? "biz-access biz-access-taller" : "biz-access biz-access-aura"}
+    >
       <LockIcon />
       Acceso negocio
     </a>

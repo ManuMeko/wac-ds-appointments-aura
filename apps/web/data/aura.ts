@@ -831,6 +831,7 @@ export const auraConfig: DemoConfig = {
     basePath: "/images/aura/sequence",
     frameCount: 96,
     fileExtension: "webp",
+    video: "/videos/aura-hero.mp4",
     heightVh: 280,
     holdVh: 10,
     overlays: [

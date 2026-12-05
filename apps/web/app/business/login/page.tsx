@@ -6,12 +6,14 @@ import {
   useState,
 } from "react";
 
+import Link from "next/link";
 import {
   useRouter,
 } from "next/navigation";
 
 import { Noise } from "@/components/motion/Noise";
-import { Reveal } from "@/components/motion/Reveal";
+import { usePrefersReducedMotion } from "@/components/sequence/useFrameSequence";
+import { business } from "@/config/business";
 import {
   ApiError,
   apiPost,
@@ -353,192 +355,153 @@ export default function BusinessLoginPage() {
     }
   }
 
+  const aura = business.theme === "aura";
+  const reducedMotion = usePrefersReducedMotion();
+  const sequence = business.scrollSequence;
+  const poster = sequence
+    ? `${sequence.basePath.replace(/\/$/, "")}/frame_0001.${sequence.fileExtension}`
+    : business.assets.hero;
+  const film = reducedMotion ? undefined : sequence?.video;
+  const phrase = aura
+    ? business.brand.signature.title
+    : `${business.hero.title} ${business.hero.highlightedTitle}`.replace(/\s+/g, " ").trim();
+
   return (
-    <div className="flex min-h-[calc(100vh-140px)] items-center justify-center py-8 md:py-12">
-      <div className="w-full max-w-[470px]">
-        <Reveal variant="scale-in">
-        <div className="rounded-[30px] border border-[#e2d9d1] bg-white p-6 shadow-[0_22px_70px_rgba(58,44,36,0.08)] sm:p-8 md:p-10">
-          <Noise id="noise-business-login" />
-          <div className="text-center">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#a18b7d]">
-              WAC D.S.
-            </div>
+    <div className={aura ? "biz-gate biz-gate-aura" : "biz-gate biz-gate-taller"}>
+      <div className="biz-gate-mobile-bg" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={poster} alt="" />
+      </div>
 
-            <h1 className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#302a26]">
-              Acceso Business
-            </h1>
-
-            <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#817269]">
-              Accede al panel privado para gestionar citas, clientes,
-              profesionales y servicios.
-            </p>
-          </div>
-
-          <form
-            onSubmit={
-              handleSubmit
-            }
-            className="mt-8 space-y-5"
-          >
-            <div>
-              <label
-                htmlFor="business-email"
-                className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-[#8e7c70]"
-              >
-                Email
-              </label>
-
-              <input
-                id="business-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={
-                  email
-                }
-                onChange={
-                  (
-                    event,
-                  ) => {
-                    setEmail(
-                      event.target.value,
-                    );
-
-                    if (
-                      error
-                    ) {
-                      setError(
-                        null,
-                      );
-                    }
-                  }
-                }
-                placeholder="tu@email.com"
-                disabled={
-                  submitting
-                }
-                className="h-13 w-full rounded-2xl border border-[#e1d8d0] bg-[#faf8f6] px-4 text-sm text-[#342e2a] outline-none transition placeholder:text-[#b3a69d] focus:border-[#ae998b] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+      <div className="biz-gate-split">
+        <aside className="biz-gate-visual">
+          <div aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={poster} alt="" />
+            {film ? (
+              <video
+                className="biz-gate-film"
+                src={film}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                poster={poster}
+                tabIndex={-1}
               />
-            </div>
+            ) : null}
+            <div className="biz-gate-shade" />
+            <div className="biz-gate-glow" />
+          </div>
+          <div className="biz-gate-brand">
+            <span className="biz-gate-mark">{business.brand.monogram}</span>
+            <p className="biz-gate-kicker">{business.brand.name}</p>
+            <p className="biz-gate-phrase">{phrase}</p>
+          </div>
+        </aside>
 
-            <div>
-              <div className="mb-2 flex items-center justify-between gap-4">
-                <label
-                  htmlFor="business-password"
-                  className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#8e7c70]"
-                >
-                  Contraseña
-                </label>
-              </div>
+        <div className="biz-gate-pane">
+          <Link href="/" className="biz-gate-back">
+            <span aria-hidden="true">←</span>
+            Volver a la web
+          </Link>
 
-              <div className="relative">
-                <input
-                  id="business-password"
-                  name="password"
-                  type={
-                    showPassword
-                      ? "text"
-                      : "password"
-                  }
-                  autoComplete="current-password"
-                  required
-                  value={
-                    password
-                  }
-                  onChange={
-                    (
-                      event,
-                    ) => {
-                      setPassword(
-                        event.target.value,
-                      );
-
-                      if (
-                        error
-                      ) {
-                        setError(
-                          null,
-                        );
-                      }
-                    }
-                  }
-                  placeholder="Introduce tu contraseña"
-                  disabled={
-                    submitting
-                  }
-                  className="h-13 w-full rounded-2xl border border-[#e1d8d0] bg-[#faf8f6] px-4 pr-24 text-sm text-[#342e2a] outline-none transition placeholder:text-[#b3a69d] focus:border-[#ae998b] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
-                />
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setShowPassword(
-                      (
-                        current,
-                      ) =>
-                        !current,
-                    )
-                  }
-                  disabled={
-                    submitting
-                  }
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#837269] transition hover:text-[#40362f] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {showPassword
-                    ? "Ocultar"
-                    : "Mostrar"}
-                </button>
-              </div>
-            </div>
-
-            {error && (
-              <div
-                role="alert"
-                className="rounded-2xl border border-[#ead0d0] bg-[#fbf1f1] px-4 py-3"
-              >
-                <div className="text-sm font-semibold text-[#8c5353]">
-                  No se ha podido iniciar sesión
-                </div>
-
-                <div className="mt-1 text-sm leading-5 text-[#936c6c]">
-                  {error}
-                </div>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={
-                submitting
-              }
-              className="flex h-13 w-full items-center justify-center rounded-2xl bg-[#342d28] px-5 text-sm font-semibold text-white transition hover:bg-[#221d19] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {submitting
-                ? "Accediendo..."
-                : "Entrar al panel"}
-            </button>
-          </form>
-
-          <div className="mt-7 border-t border-[#eee7e1] pt-6">
-            <div className="rounded-2xl bg-[#f7f3ef] p-4">
-              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-[#9a877a]">
-                Acceso privado
-              </div>
-
-              <p className="mt-2 text-xs leading-5 text-[#786b62]">
-                Esta área está reservada a usuarios autorizados del negocio.
-                OWNER, ADMIN y STAFF acceden únicamente a los datos de su
-                negocio.
+          <div className="biz-gate-card">
+            <Noise id="noise-business-login" />
+            <div className="biz-gate-copy">
+              <p className="biz-gate-eyebrow">WAC D.S.</p>
+              <h1 className="biz-gate-title">Acceso Business</h1>
+              <p className="biz-gate-lead">
+                Accede al panel privado para gestionar citas, clientes,
+                profesionales y servicios.
               </p>
             </div>
+
+            <form onSubmit={handleSubmit} className="biz-gate-form">
+              <div>
+                <label htmlFor="business-email">Email</label>
+                <input
+                  id="business-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    if (error) setError(null);
+                  }}
+                  placeholder="tu@email.com"
+                  disabled={submitting}
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? "business-login-error" : undefined}
+                />
+              </div>
+
+              <div>
+                <label htmlFor="business-password">Contraseña</label>
+                <div className="biz-gate-password">
+                  <input
+                    id="business-password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      if (error) setError(null);
+                    }}
+                    placeholder="Introduce tu contraseña"
+                    disabled={submitting}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? "business-login-error" : undefined}
+                  />
+                  <button
+                    type="button"
+                    className="biz-gate-toggle"
+                    aria-pressed={showPassword}
+                    aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                    onClick={() => setShowPassword((current) => !current)}
+                    disabled={submitting}
+                  >
+                    {showPassword ? "Ocultar" : "Mostrar"}
+                  </button>
+                </div>
+              </div>
+
+              {error ? (
+                <div id="business-login-error" role="alert" className="biz-gate-error">
+                  <p>No se ha podido iniciar sesión</p>
+                  <p>{error}</p>
+                </div>
+              ) : null}
+
+              <button
+                type="submit"
+                className="biz-gate-submit"
+                disabled={submitting}
+                aria-busy={submitting}
+              >
+                {submitting ? (
+                  <>
+                    <span className="biz-login-spin" aria-hidden="true" />
+                    Accediendo...
+                  </>
+                ) : (
+                  "Entrar al panel"
+                )}
+              </button>
+            </form>
+
+            <p className="biz-gate-private">
+              <span>Acceso privado</span>
+              Esta área está reservada a usuarios autorizados del negocio.
+              OWNER, ADMIN y STAFF acceden únicamente a los datos de su negocio.
+            </p>
           </div>
         </div>
-        </Reveal>
-
-        <p className="mt-5 text-center text-xs leading-5 text-[#94867c]">
-          WAC D.S. · Gestión de reservas y citas
-        </p>
       </div>
     </div>
   );

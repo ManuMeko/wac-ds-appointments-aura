@@ -401,6 +401,8 @@ export type ScrollSequenceConfig = {
   basePath: string;
   frameCount: number;
   fileExtension: "webp";
+  /** Bucle del hero. Si existe, el scroll no mueve el fotograma. */
+  video?: string;
   heightVh: number;
   /** Recorrido extra, en vh, con el último fotograma quieto. */
   holdVh?: number;

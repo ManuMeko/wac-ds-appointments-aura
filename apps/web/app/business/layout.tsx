@@ -492,7 +492,13 @@ export default function BusinessLayout({
     isLoginPage
   ) {
     return (
-      <div className="business-login min-h-screen bg-[#f5f1ec] text-[#2f2925]">
+      <div
+        className={
+          business.theme === "taller"
+            ? "business-login min-h-screen bg-[#100e0c] text-[#fafaf9]"
+            : "business-login min-h-screen bg-[#f3ebe3] text-[#2b2521]"
+        }
+      >
         {children}
       </div>
     );
