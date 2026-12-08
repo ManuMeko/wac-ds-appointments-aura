@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
 import {
   type FrameStatus,
@@ -21,7 +21,8 @@ import { ArrowIcon } from "@/components/ui/ArrowIcon";
 ========================================================= */
 
 const EMPTY_OVERLAYS: NonNullable<ScrollSequenceConfig["overlays"]> = [];
-const LEAD_UNTIL = 0.35;
+/** Margen para no cambiar de capítulo al rozar el límite. */
+const CHAPTER_HYSTERESIS = 0.015;
 
 export type ScrollSequenceLead = {
   eyebrow: string;
@@ -33,24 +34,30 @@ export type ScrollSequenceLead = {
   stats: readonly Stat[];
 };
 
-function overlayOpacity(progress: number, from: number, to: number) {
-  if (progress < from || progress > to) return 0;
+function chapterIndex(progress: number, count: number, current: number) {
+  if (count <= 1) return 0;
 
-  const span = to - from;
-  if (span <= 0) return progress === from ? 1 : 0;
+  const clamped = Math.min(1, Math.max(0, progress));
+  const size = 1 / count;
+  const raw =
+    clamped >= 1 - 1e-6
+      ? count - 1
+      : Math.min(count - 1, Math.floor(clamped / size));
 
-  const fade = Math.min(0.08, span * 0.45);
-  let opacity = 1;
+  if (raw === current) return current;
 
-  if (from > 0 && fade > 0 && progress < from + fade) {
-    opacity = (progress - from) / fade;
+  if (raw > current) {
+    if (clamped < raw * size + CHAPTER_HYSTERESIS) return current;
+  } else if (clamped > current * size - CHAPTER_HYSTERESIS) {
+    return current;
   }
 
-  if (to < 1 && fade > 0 && progress > to - fade) {
-    opacity = Math.min(opacity, (to - progress) / fade);
-  }
+  return raw;
+}
 
-  return Math.max(0, Math.min(1, opacity));
+function chapterCountLabel(index: number, count: number) {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${pad(index + 1)} / ${pad(count)}`;
 }
 
 function readProgress(section: HTMLElement, holdVh: number) {
@@ -152,48 +159,70 @@ function OverlayCopy({
   overlay,
   onDark,
   skin = "taller",
+  reveal = false,
 }: {
   overlay: ScrollSequenceOverlay;
   onDark: boolean;
   skin?: ScrollSkin;
+  reveal?: boolean;
 }) {
   const Heading = overlay.level === "h1" ? "h1" : "h2";
-  const end = overlay.align === "end";
   const aura = skin === "aura";
-  const titleClass = aura
-    ? "max-w-[14ch] font-serif text-[clamp(2.05rem,5.4vh,4.35rem)] leading-[0.9] tracking-[-0.035em] text-(--ink)"
+  const titleClass = reveal
+    ? "hero-chapter-title font-serif"
+    : aura
+    ? "max-w-[22ch] font-serif text-[clamp(1.85rem,5vw,3.35rem)] leading-[1.02] tracking-[-0.035em] text-(--ink)"
     : onDark
-    ? "max-w-[18ch] font-serif text-[clamp(1.7rem,4.8vh,3.35rem)] leading-[0.95] tracking-[-0.04em] text-white"
-    : "max-w-[18ch] font-serif text-4xl leading-[1.02] tracking-[-0.03em] text-(--ink) sm:text-5xl";
-  const bodyClass = aura
-    ? "mt-4 max-w-[28rem] text-[0.98rem] font-light leading-7 text-(--ink)"
+    ? "max-w-[22ch] font-serif text-[clamp(1.7rem,4.8vh,3.15rem)] leading-[1.02] tracking-[-0.04em] text-white"
+    : "max-w-[22ch] font-serif text-4xl leading-[1.05] tracking-[-0.03em] text-(--ink) sm:text-5xl";
+  const bodyClass = reveal
+    ? "hero-sub"
+    : aura
+    ? "mt-4 max-w-[34rem] text-[0.98rem] font-light leading-7 text-(--ink)"
     : onDark
-    ? "mt-4 max-w-[28rem] text-sm leading-6 text-white/88 sm:text-base sm:leading-7"
+    ? "mt-4 max-w-[34rem] text-sm leading-6 text-white/88 sm:text-base sm:leading-7"
     : "mt-4 max-w-[34rem] text-base leading-7 text-(--ink-muted) sm:text-lg";
   const secondaryClass = onDark
     ? "scroll-ghost-cta backdrop-blur-[8px]"
-    : "inline-flex h-12 items-center justify-center rounded-full border border-(--inverse)/20 px-7 text-[11px] font-semibold uppercase text-(--ink) transition-colors duration-200 hover:bg-(--inverse)/5";
+    : "inline-flex h-12 items-center justify-center rounded-full border border-(--inverse)/20 px-7 text-center text-[11px] font-semibold uppercase text-(--ink) transition-colors duration-200 hover:bg-(--inverse)/5";
+  const ctaClass = reveal
+    ? "hero-cta"
+    : "mt-6 flex flex-col gap-3 sm:flex-row";
 
   return (
-    <div className={end && onDark ? "flex flex-col items-end text-right" : ""}>
-      <div
-        className={
-          onDark ? "mb-5 h-px w-12 bg-(--accent-line)" : "mb-5 h-px w-12 bg-(--accent)"
-        }
-      />
+    <>
+      {reveal ? (
+        <span className="hero-rule" />
+      ) : (
+        <div
+          className={
+            onDark ? "mb-5 h-px w-12 bg-(--accent-line)" : "mb-5 h-px w-12 bg-(--accent)"
+          }
+        />
+      )}
       <Heading className={titleClass}>
-        {overlay.title}
-        {overlay.italic ? (
-          <span className="mt-[0.06em] block font-medium italic tracking-[-0.03em]">
-            {overlay.italic}
+        {reveal ? (
+          <span className="hero-line">
+            <span>{overlay.title}</span>
           </span>
+        ) : (
+          overlay.title
+        )}
+        {overlay.italic ? (
+          reveal ? (
+            <span className="hero-line hero-line-italic">
+              <span>{overlay.italic}</span>
+            </span>
+          ) : (
+            <span className="mt-[0.06em] block font-medium italic tracking-[-0.03em]">
+              {overlay.italic}
+            </span>
+          )
         ) : null}
       </Heading>
       {overlay.text ? <p className={bodyClass}>{overlay.text}</p> : null}
       {overlay.primaryCta || overlay.secondaryCta ? (
-        <div
-          className={`mt-6 flex flex-col gap-3 sm:flex-row ${end && onDark ? "sm:justify-end" : ""}`}
-        >
+        <div className={ctaClass}>
           {overlay.primaryCta ? (
             <a
               href={overlay.primaryCta.href}
@@ -207,16 +236,13 @@ function OverlayCopy({
             </a>
           ) : null}
           {overlay.secondaryCta ? (
-            <a
-              href={overlay.secondaryCta.href}
-              className={secondaryClass}
-            >
+            <a href={overlay.secondaryCta.href} className={secondaryClass}>
               {overlay.secondaryCta.label}
             </a>
           ) : null}
         </div>
       ) : null}
-    </div>
+    </>
   );
 }
 
@@ -356,6 +382,10 @@ export function ScrollSequence({
   const statusRef = useRef<FrameStatus[]>([]);
   const progressRef = useRef(0);
   const paintRef = useRef<() => void>(() => {});
+  const chapterRef = useRef(0);
+  const [chapter, setChapter] = useState(0);
+  const [settled, setSettled] = useState(true);
+  const [leaving, setLeaving] = useState<number | null>(null);
 
   const overlays = sequence.overlays ?? EMPTY_OVERLAYS;
   const holdVh = Number.isFinite(sequence.holdVh) ? (sequence.holdVh ?? 0) : 0;
@@ -441,23 +471,6 @@ export function ScrollSequence({
       if (reducedMotion) return;
 
       const progress = progressRef.current;
-      const leadNode = stage.querySelector<HTMLElement>("[data-scroll-lead]");
-      if (leadNode) {
-        const leadOpacity = overlayOpacity(progress, 0, LEAD_UNTIL);
-        leadNode.style.opacity = leadOpacity.toFixed(3);
-        leadNode.style.pointerEvents = leadOpacity > 0.05 ? "auto" : "none";
-      }
-
-      const nodes = stage.querySelectorAll<HTMLElement>("[data-scroll-overlay]");
-      nodes.forEach((node) => {
-        const index = Number(node.dataset.scrollOverlay);
-        const overlay = overlays[index];
-        if (!overlay) return;
-        const opacity = overlayOpacity(progress, overlay.from, overlay.to);
-        node.style.opacity = opacity.toFixed(3);
-        node.style.pointerEvents = opacity > 0.05 ? "auto" : "none";
-      });
-
       const hint = stage.querySelector<HTMLElement>("[data-scroll-hint]");
       if (hint) {
         hint.style.opacity = progress > 0.012 ? "0" : "1";
@@ -468,11 +481,30 @@ export function ScrollSequence({
 
     let rafId = 0;
     let scheduled = false;
+    let leaveTimer = 0;
+
+    const publishChapter = (next: number) => {
+      if (next === chapterRef.current) return;
+      const previous = chapterRef.current;
+      chapterRef.current = next;
+      setSettled(false);
+      setLeaving(previous);
+      setChapter(next);
+      window.clearTimeout(leaveTimer);
+      leaveTimer = window.setTimeout(() => {
+        setLeaving((current) => (current === previous ? null : current));
+      }, 280);
+    };
 
     const updateFromScroll = () => {
       const section = sectionRef.current;
       progressRef.current =
         reducedMotion || !section ? 0 : readProgress(section, holdVh);
+      if (!reducedMotion && overlays.length > 0) {
+        publishChapter(
+          chapterIndex(progressRef.current, overlays.length, chapterRef.current),
+        );
+      }
       paint();
     };
 
@@ -517,6 +549,7 @@ export function ScrollSequence({
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.clearTimeout(leaveTimer);
       paintRef.current = () => {};
       observer.disconnect();
       window.removeEventListener("scroll", onScroll);
@@ -665,50 +698,68 @@ export function ScrollSequence({
           />
         ) : null}
 
-        {reducedMotion || !lead ? null : (
-          <div
-            data-scroll-lead=""
-            className="pointer-events-auto absolute inset-x-0 top-20 bottom-0 z-[2] flex items-end overflow-hidden"
-            style={{ opacity: overlayOpacity(0, 0, LEAD_UNTIL) }}
-          >
-            <div className="w-full bg-gradient-to-t from-black/88 via-black/55 to-transparent px-5 pt-16 pb-8 sm:px-8 sm:pb-12 lg:px-16 lg:pb-14">
-              <LeadCopy lead={lead} onDark />
+        {reducedMotion || !lead || overlays.length > 0 ? null : (
+          <div className="hero-copy">
+            <div className="hero-copy-wash" aria-hidden="true" />
+            <div className="hero-copy-slot">
+              <div className="hero-chapter-card">
+                <LeadCopy lead={lead} onDark={skin !== "aura"} />
+              </div>
             </div>
           </div>
         )}
 
-        {reducedMotion
-          ? null
-          : overlays.map((overlay, index) => {
-              const visible =
-                overlayOpacity(0, overlay.from, overlay.to) > 0.05;
-              const end = overlay.align === "end";
+        {reducedMotion || overlays.length === 0 ? null : (
+          <div className="hero-copy">
+            <div className="hero-copy-wash" aria-hidden="true" />
+            <div className="hero-copy-slot">
+              <div className="hero-chapter-card">
+                <div className="hero-chapter-stack">
+                  {overlays.map((overlay, index) => {
+                    const active = index === chapter;
+                    const outgoing = index === leaving;
+                    const state = active
+                      ? settled
+                        ? "is-active is-settled"
+                        : "is-active"
+                      : outgoing
+                        ? "is-leaving"
+                        : "";
 
-              return (
-                <div
-                  key={`${overlay.from}-${overlay.to}-${overlay.title}`}
-                  data-scroll-overlay={index}
-                  className={`absolute inset-x-0 top-20 bottom-0 z-[2] flex items-end overflow-hidden pb-16 ${
-                    end ? "justify-end" : "justify-start"
-                  } ${visible ? "pointer-events-auto" : "pointer-events-none"}`}
-                  style={{
-                    opacity: overlayOpacity(0, overlay.from, overlay.to),
-                  }}
-                >
-                  <div
-                    className={`m-5 max-w-xl backdrop-blur-[12px] sm:m-8 lg:m-12 ${
-                      skin === "aura" ? "aura-scroll-card" : "scroll-overlay-card"
-                    }`}
-                  >
-                    <OverlayCopy
-                      overlay={overlay}
-                      onDark={skin !== "aura"}
-                      skin={skin}
-                    />
-                  </div>
+                    return (
+                      <div
+                        key={`${overlay.from}-${overlay.to}-${overlay.title}`}
+                        className={`hero-chapter ${state}`}
+                        aria-hidden={active ? undefined : true}
+                        inert={active ? undefined : true}
+                      >
+                        <OverlayCopy
+                          overlay={overlay}
+                          onDark={skin !== "aura"}
+                          skin={skin}
+                          reveal
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
+                <p className="hero-meter" aria-live="polite">
+                  <span className="hero-meter-label">
+                    {chapterCountLabel(chapter, overlays.length)}
+                  </span>
+                  <span className="hero-meter-track" aria-hidden="true">
+                    <span
+                      className="hero-meter-fill"
+                      style={{
+                        transform: `scaleX(${(chapter + 1) / overlays.length})`,
+                      }}
+                    />
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
 
         {reducedMotion || !onVideo ? null : (
           <div
@@ -728,9 +779,13 @@ export function ScrollSequence({
           {overlays.map((overlay) => (
             <div
               key={`${overlay.from}-${overlay.to}-${overlay.title}`}
-              className="max-w-[720px]"
+              className="hero-chapter-card hero-chapter-card-static max-w-[34rem]"
             >
-              <OverlayCopy overlay={overlay} onDark={false} skin={skin} />
+              <OverlayCopy
+                overlay={overlay}
+                onDark={skin !== "aura"}
+                skin={skin}
+              />
             </div>
           ))}
         </div>

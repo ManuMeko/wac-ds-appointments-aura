@@ -4907,6 +4907,351 @@ button:focus-visible {
 }
 
 /* =========================================================
+   HERO COPY
+   Un solo capítulo visible. El scroll elige el índice;
+   la entrada y la salida tienen su propio tiempo.
+========================================================= */
+
+.hero-copy {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  padding: 5.25rem 1.25rem 7.75rem;
+  pointer-events: none;
+}
+
+.hero-copy-wash {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: min(72%, 620px);
+  background: linear-gradient(
+    to top,
+    rgba(8, 7, 6, 0.78) 0%,
+    rgba(8, 7, 6, 0.42) 42%,
+    rgba(8, 7, 6, 0) 100%
+  );
+  pointer-events: none;
+}
+
+[data-theme="aura"] .hero-copy-wash {
+  background: linear-gradient(
+    to top,
+    rgba(32, 26, 22, 0.62) 0%,
+    rgba(32, 26, 22, 0.28) 46%,
+    rgba(32, 26, 22, 0) 100%
+  );
+}
+
+.hero-copy-slot {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 34rem;
+  min-width: 0;
+  pointer-events: auto;
+}
+
+.hero-chapter-card {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 1.35rem;
+  background: rgba(16, 14, 12, 0.78);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+  color: #fff;
+  padding: 1.2rem 1.15rem 1.05rem;
+  backdrop-filter: blur(18px);
+}
+
+[data-theme="aura"] .hero-chapter-card {
+  border-color: rgba(198, 163, 122, 0.72);
+  background: rgba(248, 241, 233, 0.9);
+  box-shadow: 0 22px 56px rgba(45, 34, 27, 0.2);
+  color: #29231f;
+}
+
+.hero-chapter-card-static {
+  position: relative;
+}
+
+.hero-chapter-stack {
+  position: relative;
+}
+
+.hero-chapter {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.hero-chapter.is-active {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition: none;
+}
+
+.hero-chapter.is-leaving {
+  z-index: 2;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease;
+}
+
+.hero-rule {
+  display: block;
+  width: 3rem;
+  height: 1px;
+  margin: 0 0 1.05rem;
+  background: var(--accent-line);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+[data-theme="aura"] .hero-rule {
+  background: #8b6d59;
+}
+
+.hero-chapter-title {
+  margin: 0;
+  width: 100%;
+  color: inherit;
+  font-size: clamp(1.6rem, 6.2vw, 3.05rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.14;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+[data-theme="taller"] .hero-chapter-title {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding: 0.1em 0.14em 0.2em 0;
+  margin-bottom: -0.12em;
+}
+
+.hero-line > span {
+  display: block;
+  opacity: 0;
+  transform: translateY(108%);
+  filter: blur(8px);
+}
+
+.hero-line-italic > span {
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  padding-right: 0.08em;
+}
+
+.hero-sub,
+.hero-cta {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.hero-sub {
+  margin: 0.95rem 0 0;
+  max-width: 36rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: clamp(0.92rem, 2.7vw, 1.02rem);
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+[data-theme="aura"] .hero-sub {
+  color: #3a312b;
+  font-weight: 300;
+}
+
+.hero-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.2rem;
+}
+
+.hero-chapter.is-active .hero-rule {
+  opacity: 1;
+  transform: scaleX(1);
+  transition:
+    opacity 560ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-chapter.is-active .hero-line > span {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  transition:
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: 70ms;
+}
+
+.hero-chapter.is-active .hero-line + .hero-line > span {
+  transition-delay: 140ms;
+}
+
+.hero-chapter.is-active .hero-sub,
+.hero-chapter.is-active .hero-cta {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 560ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-chapter.is-active .hero-sub {
+  transition-delay: 240ms;
+}
+
+.hero-chapter.is-active .hero-cta {
+  transition-delay: 340ms;
+}
+
+.hero-chapter.is-settled .hero-rule,
+.hero-chapter.is-settled .hero-line > span,
+.hero-chapter.is-settled .hero-sub,
+.hero-chapter.is-settled .hero-cta,
+.hero-chapter.is-leaving .hero-rule,
+.hero-chapter.is-leaving .hero-line > span,
+.hero-chapter.is-leaving .hero-sub,
+.hero-chapter.is-leaving .hero-cta {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: none;
+}
+
+.hero-meter {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 1.15rem 0 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.18em;
+}
+
+[data-theme="aura"] .hero-meter {
+  color: #6c5f56;
+}
+
+.hero-meter-label {
+  flex: none;
+}
+
+.hero-meter-track {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+[data-theme="aura"] .hero-meter-track {
+  background: rgba(41, 35, 31, 0.16);
+}
+
+.hero-meter-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-line);
+  transform-origin: left center;
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="aura"] .hero-meter-fill {
+  background: #c6a37a;
+}
+
+@media (max-width: 639px) {
+  .hero-cta > a {
+    width: 100%;
+  }
+}
+
+@media (min-width: 640px) {
+  .hero-copy {
+    padding: 6rem 2rem 7.75rem;
+  }
+
+  .hero-chapter-card {
+    padding: 1.65rem 1.6rem 1.35rem;
+    border-radius: 1.5rem;
+  }
+
+  .hero-cta {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-copy {
+    padding: 6.25rem 4rem 7.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-chapter,
+  .hero-chapter.is-leaving,
+  .hero-rule,
+  .hero-line > span,
+  .hero-sub,
+  .hero-cta,
+  .hero-meter-fill {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+  }
+
+  .hero-rule,
+  .hero-line > span,
+  .hero-sub,
+  .hero-cta {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  .hero-chapter {
+    transform: none;
+    opacity: 0;
+  }
+
+  .hero-chapter.is-active {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
    ACCESO NEGOCIO · PIE
 ========================================================= */
 

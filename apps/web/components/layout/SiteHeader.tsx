@@ -5,7 +5,6 @@
 import { useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
-import { SlotCount } from "@/components/home/SlotCount";
 import { business } from "@/config/business";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 
@@ -320,7 +319,6 @@ export function SiteHeader({
             DESKTOP CTA
         ====================================================== */}
         <div className="hidden items-center gap-3 sm:flex">
-          <SlotCount onVideo={onVideo} />
           <a
             href="/business/login"
             aria-label="Acceso negocio"
@@ -399,9 +397,6 @@ export function SiteHeader({
             ))}
           </nav>
 
-          <div className="mt-6">
-            <SlotCount />
-          </div>
           <a
             href={PUBLIC_BOOKING_HREF}
             data-magnetic={aura ? "" : undefined}
