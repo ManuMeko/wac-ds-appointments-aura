@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
     "/reservar",
+    ...(business.theme === "taller" ? ["/configurador"] : []),
     ...business.legalLinks.map((link) => link.href),
   ].filter((path) => path.startsWith("/") && !path.startsWith("/business"));
 

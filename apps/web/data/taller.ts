@@ -327,6 +327,7 @@ export const tallerConfig: DemoConfig = {
   },
 
   navigation: [
+    { label: "Configura tu coche", href: "/configurador" },
     { label: "Servicios", href: "/#servicios" },
     { label: "Experiencia", href: "/#experiencia" },
     { label: "Equipo", href: "/#equipo" },
@@ -360,6 +361,7 @@ export const tallerConfig: DemoConfig = {
         title: "Tu coche, en manos de confianza.",
         text: "Taller de mecánica en Madrid. Revisiones, mantenimiento y diagnosis.",
         primaryCta: { label: "Reservar cita", href: "/reservar" },
+        tertiaryCta: { label: "Configura tu coche", href: "/configurador" },
         secondaryCta: { label: "Ver servicios", href: "#servicios" },
       },
       {

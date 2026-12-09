@@ -379,6 +379,8 @@ export type ScrollSequenceOverlay = {
   level?: "h1" | "h2";
   primaryCta?: { label: string; href: string };
   secondaryCta?: { label: string; href: string };
+  /** Tercer botón del overlay. Aura no lo usa. */
+  tertiaryCta?: { label: string; href: string };
 };
 
 export type StudioPinKey = {

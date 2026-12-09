@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="cfgTitle cfgDesc">
+  <title id="cfgTitle">Coche genérico en un estudio oscuro</title>
+  <desc id="cfgDesc">Silueta de un coche sin marca, sobre un suelo de estudio, para cuando la vista 3D no está disponible.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#12100e"/>
+      <stop offset="1" stop-color="#070605"/>
+    </linearGradient>
+    <radialGradient id="floor" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#2a241f"/>
+      <stop offset="0.55" stop-color="#161311"/>
+      <stop offset="1" stop-color="#070605" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="paint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6a727c"/>
+      <stop offset="0.45" stop-color="#2e343c"/>
+      <stop offset="1" stop-color="#15181c"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d7e4ee" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#1c2833" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff4e8" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#fff4e8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff4e8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <ellipse cx="800" cy="760" rx="620" ry="90" fill="url(#floor)"/>
+  <path d="M250 250 L1380 620" stroke="url(#sweep)" stroke-width="70" fill="none"/>
+  <g transform="translate(800 690)">
+    <path fill="url(#paint)" d="M-430 20
+      C-430 -20 -400 -70 -330 -90
+      L-180 -110
+      C-90 -180 20 -210 120 -200
+      L250 -120
+      C340 -80 400 -40 420 10
+      L430 40
+      L-420 40 Z"/>
+    <path fill="url(#glass)" d="M-150 -112
+      C-70 -168 40 -188 130 -176
+      L210 -130
+      L40 -118
+      C-40 -122 -100 -118 -150 -112 Z"/>
+    <rect x="-40" y="-168" width="150" height="8" rx="4" fill="#f4f1ea" opacity="0.35"/>
+    <rect x="300" y="-20" width="70" height="16" rx="4" fill="#fff6ea"/>
+    <rect x="-400" y="-8" width="46" height="12" rx="3" fill="#fb7185"/>
+    <g fill="#121212">
+      <circle cx="-250" cy="36" r="62"/>
+      <circle cx="250" cy="36" r="62"/>
+    </g>
+    <g fill="#c5c8ce">
+      <circle cx="-250" cy="36" r="34"/>
+      <circle cx="250" cy="36" r="34"/>
+    </g>
+    <g fill="#1a1a1c">
+      <circle cx="-250" cy="36" r="12"/>
+      <circle cx="250" cy="36" r="12"/>
+    </g>
+  </g>
+</svg>

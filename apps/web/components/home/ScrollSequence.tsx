@@ -221,7 +221,7 @@ function OverlayCopy({
         ) : null}
       </Heading>
       {overlay.text ? <p className={bodyClass}>{overlay.text}</p> : null}
-      {overlay.primaryCta || overlay.secondaryCta ? (
+      {overlay.primaryCta || overlay.secondaryCta || overlay.tertiaryCta ? (
         <div className={ctaClass}>
           {overlay.primaryCta ? (
             <a
@@ -233,6 +233,11 @@ function OverlayCopy({
               <span className="transition-transform duration-300 group-hover:translate-x-0.5">
                 <ArrowIcon />
               </span>
+            </a>
+          ) : null}
+          {overlay.tertiaryCta ? (
+            <a href={overlay.tertiaryCta.href} className={secondaryClass}>
+              {overlay.tertiaryCta.label}
             </a>
           ) : null}
           {overlay.secondaryCta ? (

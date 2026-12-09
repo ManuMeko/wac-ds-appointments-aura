@@ -23,6 +23,7 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Reveal } from "@/components/motion/Reveal";
 import { TradeIcon } from "@/components/ui/TradeIcon";
 import { business } from "@/config/business";
+import { readConfiguratorHandoff } from "@/lib/configuratorQuery";
 import type { BookingExtraField, TradeIconName } from "@/data/types";
 import { getApiBaseUrl } from "@/lib/api";
 
@@ -1683,6 +1684,8 @@ export default function PublicBookingPage() {
   ] =
     useState<Record<string, string>>({});
 
+  const [configuratorVehicle, setConfiguratorVehicle] = useState<string | null>(null);
+
   const [summaryOpen, setSummaryOpen] = useState(false);
 
   const notesRef = useRef<HTMLTextAreaElement>(null);
@@ -1837,6 +1840,41 @@ export default function PublicBookingPage() {
     },
     []
   );
+
+  useEffect(() => {
+    if (business.theme !== "taller") return;
+
+    const handoff = readConfiguratorHandoff(window.location.search);
+    if (!handoff) return;
+
+    const id = window.setTimeout(() => {
+      if (handoff.vehicle) {
+        setExtraValues((current) => ({
+          ...current,
+          model: current.model?.trim()
+            ? current.model
+            : handoff.vehicle.slice(0, 120),
+        }));
+      }
+
+      if (handoff.notes) {
+        const extras: Record<string, string> = handoff.vehicle
+          ? { model: handoff.vehicle.slice(0, 120) }
+          : {};
+        const budget = extraNotesBudget(extras, extraFields);
+        setCustomerForm((current) => ({
+          ...current,
+          notes: current.notes.trim()
+            ? current.notes
+            : handoff.notes.slice(0, budget),
+        }));
+      }
+
+      setConfiguratorVehicle(handoff.vehicle || "tu coche");
+    }, 0);
+
+    return () => window.clearTimeout(id);
+  }, []);
 
   /* =======================================================
      LOAD PROFESSIONALS
@@ -2700,6 +2738,12 @@ export default function PublicBookingPage() {
                 description={copy.chooseServiceDescription}
                 descriptionClass="mt-3 max-w-[620px] text-sm leading-6 text-(--p-756960)"
               />
+
+              {taller && configuratorVehicle ? (
+                <p className="mb-6 rounded-[1.25rem] border border-[#f97316]/35 bg-[#ffedd5] px-5 py-4 text-sm leading-6 text-[#1c1917]">
+                  Traemos la configuración: {configuratorVehicle}. Queda escrita en las notas de la cita.
+                </p>
+              ) : null}
 
               {loadingServices ? (
                 <div className="flex min-h-[240px] items-center justify-center rounded-[1.75rem] border border-(--p-3b332e)/10 bg-white/45">

@@ -72,6 +72,15 @@ export function HeroSection() {
                 </span>
               </a>
 
+              {business.theme === "taller" ? (
+                <a
+                  href="/configurador"
+                  className="inline-flex h-14 items-center justify-center rounded-full border border-(--p-3b332e)/20 bg-white/10 px-8 text-[11px] font-semibold uppercase tracking-[0.2em] text-(--p-332c27) transition-all duration-300 hover:-translate-y-0.5 hover:border-(--p-3b332e)/35 hover:bg-white/40"
+                >
+                  Configura tu coche
+                </a>
+              ) : null}
+
               <a
                 href={business.hero.secondaryCta.href}
                 className="inline-flex h-14 items-center justify-center rounded-full border border-(--p-3b332e)/20 bg-white/10 px-8 text-[11px] font-semibold uppercase tracking-[0.2em] text-(--p-332c27) transition-all duration-300 hover:-translate-y-0.5 hover:border-(--p-3b332e)/35 hover:bg-white/40"

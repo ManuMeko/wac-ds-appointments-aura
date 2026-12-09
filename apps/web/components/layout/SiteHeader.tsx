@@ -293,8 +293,8 @@ export function SiteHeader({
             auraOnVideo
               ? "hidden items-center gap-8 text-[13px] font-light tracking-[0.04em] text-[#fffaf6]/90 lg:flex"
               : onVideo
-              ? "hidden items-center gap-8 text-[13px] font-medium text-white/85 lg:flex"
-              : "hidden items-center gap-8 text-[13px] font-medium text-(--p-62574f) lg:flex"
+              ? "hidden items-center gap-3 text-[11px] font-medium whitespace-nowrap text-white/85 lg:flex xl:gap-7 xl:text-[13px]"
+              : "hidden items-center gap-3 text-[11px] font-medium whitespace-nowrap text-(--p-62574f) lg:flex xl:gap-7 xl:text-[13px]"
           }
           aria-label="Navegación principal"
         >
@@ -326,7 +326,7 @@ export function SiteHeader({
             className={`header-business ${businessAccessClass(aura, onVideo)}`}
           >
             <LockIcon />
-            <span className="hidden md:inline">Acceso negocio</span>
+            <span className={aura ? "hidden md:inline" : "hidden xl:inline"}>Acceso negocio</span>
           </a>
           <a
             href={PUBLIC_BOOKING_HREF}
