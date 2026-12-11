@@ -6131,14 +6131,14 @@ a.biz-access-taller:hover,
 
 .cfg-hotspot {
   display: inline-block;
-  padding: 0.35rem 0.7rem;
-  border: 1px solid rgba(249, 115, 22, 0.85);
+  padding: 0.22rem 0.48rem;
+  border: 1px solid rgba(249, 115, 22, 0.55);
   border-radius: 999px;
-  background: rgba(12, 10, 9, 0.92);
+  background: rgba(12, 10, 9, 0.78);
   color: #ffedd5;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
@@ -6367,18 +6367,74 @@ a.biz-access-taller:hover,
   width: 100%;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.8rem;
+  gap: 0.75rem;
   padding: 0.9rem 0.95rem;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 1.1rem;
   background: rgba(255, 255, 255, 0.03);
   color: #fafaf9;
   text-align: left;
+  touch-action: manipulation;
+  transition:
+    transform 150ms ease,
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.cfg-service:active {
+  transform: scale(0.98);
 }
 
 .cfg-service[aria-pressed="true"] {
   border-color: #f97316;
   background: rgba(249, 115, 22, 0.14);
+}
+
+.cfg-check {
+  display: grid;
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.12rem;
+  place-items: center;
+  border: 1.5px solid rgba(255, 237, 213, 0.38);
+  border-radius: 999px;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.cfg-check::after {
+  content: "";
+  width: 0.28rem;
+  height: 0.5rem;
+  margin-top: -0.12rem;
+  border-right: 1.5px solid transparent;
+  border-bottom: 1.5px solid transparent;
+  opacity: 0;
+  transform: rotate(40deg) scale(0.6);
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease,
+    border-color 150ms ease;
+}
+
+.cfg-service[aria-pressed="true"] .cfg-check {
+  background: #f97316;
+  border-color: #f97316;
+  transform: scale(1);
+}
+
+.cfg-service[aria-pressed="true"] .cfg-check::after {
+  border-color: #1c1917;
+  opacity: 1;
+  transform: rotate(40deg) scale(1);
+}
+
+.cfg-service-copy {
+  flex: 1;
+  min-width: 0;
 }
 
 .cfg-service strong,
@@ -6429,6 +6485,14 @@ a.biz-access-taller:hover,
   height: 2.15rem;
   border: 2px solid rgba(255, 255, 255, 0.45);
   border-radius: 999px;
+  touch-action: manipulation;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.cfg-swatch:active {
+  transform: scale(0.98);
 }
 
 .cfg-swatch[aria-checked="true"] {
@@ -6618,9 +6682,18 @@ a.biz-access-taller:hover,
   .cfg-step,
   .cfg-veil,
   .cfg-sweep,
-  .cfg-loader-track span {
+  .cfg-loader-track span,
+  .cfg-service,
+  .cfg-check,
+  .cfg-check::after,
+  .cfg-swatch {
     animation: none !important;
     transition: none !important;
+  }
+
+  .cfg-service:active,
+  .cfg-swatch:active {
+    transform: none;
   }
 
   .cfg-veil.is-out,

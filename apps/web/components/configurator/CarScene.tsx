@@ -10,13 +10,16 @@ import {
   useProgress,
 } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
+import { damp3 } from "maath/easing";
 import {
   Component,
+  memo,
   Suspense,
   useEffect,
-  useMemo,
+  useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ComponentRef,
   type ReactNode,
   type RefObject,
@@ -31,14 +34,17 @@ import {
   worldPoint,
 } from "@/components/configurator/carLayout";
 import { GlbCar } from "@/components/configurator/GlbCar";
+import { ProceduralCar } from "@/components/configurator/ProceduralCar";
 import {
-  ProceduralCar,
-  type ProceduralFinish,
-} from "@/components/configurator/ProceduralCar";
-import {
-  type ConfiguratorZone,
-  type VehicleTypeId,
-} from "@/data/configurator";
+  publishStage,
+  stageLive,
+  stageVersion,
+  subscribeStage,
+  type StageSnapshot,
+} from "@/components/configurator/stageLive";
+import { type VehicleTypeId } from "@/data/configurator";
+
+const CAMERA_SMOOTH = 0.6;
 
 const INTRO_POSITION = new THREE.Vector3(...INTRO_CAMERA.position);
 const INTRO_TARGET = new THREE.Vector3(...INTRO_CAMERA.target);
@@ -51,13 +57,7 @@ export type StageCommand = {
 };
 
 type CarSceneProps = {
-  finish: ProceduralFinish;
   scale: readonly [number, number, number];
-  focus: ConfiguratorZone | null;
-  brakes: boolean;
-  wheels: boolean;
-  rims: boolean;
-  engine: boolean;
   source: "checking" | "glb" | "procedural";
   vehicleId: VehicleTypeId;
   modelUrl: string;
@@ -70,6 +70,17 @@ type CarSceneProps = {
   onReady: () => void;
   rendererRef: RefObject<THREE.WebGLRenderer | null>;
 };
+
+export function ScenePatch({ focus, brakes, wheels, rims, engine, finish }: StageSnapshot) {
+  const invalidate = useThree((state) => state.invalidate);
+
+  useLayoutEffect(() => {
+    publishStage({ focus, brakes, wheels, rims, engine, finish });
+    invalidate();
+  }, [focus, brakes, wheels, rims, engine, finish, invalidate]);
+
+  return null;
+}
 
 class ModelBoundary extends Component<
   { children: ReactNode; fallback: ReactNode },
@@ -104,16 +115,15 @@ function Hotspot({
   return (
     <group position={[position[0], position[1], position[2]]}>
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.075, 0.115, 40]} />
+        <ringGeometry args={[0.028, 0.046, 32]} />
         <meshBasicMaterial
-          color="#f97316"
+          color="#fb923c"
           transparent
-          opacity={0.95}
+          opacity={0.72}
           side={THREE.DoubleSide}
           depthTest={false}
         />
       </mesh>
-      <pointLight color="#f97316" intensity={2.2} distance={2.8} decay={2} />
       <Html
         center
         position={[0, 0.18, 0]}
@@ -127,16 +137,17 @@ function Hotspot({
 }
 
 function StudioCamera({
-  frame,
   introduce,
   command,
+  vehicleId,
 }: {
-  frame: { position: [number, number, number]; target: [number, number, number] };
   introduce: boolean;
   command: StageCommand | null;
+  vehicleId: VehicleTypeId;
 }) {
   const controlsRef = useRef<ComponentRef<typeof OrbitControls>>(null);
   const camera = useThree((state) => state.camera);
+  const invalidate = useThree((state) => state.invalidate);
   const pointerDown = useRef(false);
   const follow = useRef(false);
   const goalPos = useRef(INTRO_POSITION.clone());
@@ -144,12 +155,12 @@ function StudioCamera({
   const offset = useRef(new THREE.Vector3());
   const spherical = useRef(new THREE.Spherical());
   const applying = useRef(false);
+  const seen = useRef(-1);
 
   useEffect(() => {
-    goalPos.current.set(...frame.position);
-    goalTarget.current.set(...frame.target);
-    if (!pointerDown.current) follow.current = true;
-  }, [frame]);
+    seen.current = -1;
+    invalidate();
+  }, [vehicleId, invalidate]);
 
   useEffect(() => {
     if (!command) return;
@@ -166,20 +177,29 @@ function StudioCamera({
     next.setFromSpherical(orbit);
     camera.position.copy(controls.target).add(next);
     controls.update();
-  }, [command, camera]);
+    invalidate();
+  }, [command, camera, invalidate]);
 
   useFrame((_, delta) => {
     const controls = controlsRef.current;
     if (!controls) return;
 
+    if (seen.current !== stageLive.version) {
+      seen.current = stageLive.version;
+      const frame = cameraFrame(stageLive.focus, modelProfile(vehicleId));
+      goalPos.current.set(...frame.position);
+      goalTarget.current.set(...frame.target);
+      if (!pointerDown.current) follow.current = true;
+    }
+
+    let moving = false;
     if (follow.current && !pointerDown.current) {
-      const alpha = 1 - Math.pow(0.045, delta);
-      camera.position.lerp(goalPos.current, alpha);
-      controls.target.lerp(goalTarget.current, alpha);
-      if (camera.position.distanceTo(goalPos.current) < 0.035) {
-        follow.current = false;
-      }
+      const pos = damp3(camera.position, goalPos.current, CAMERA_SMOOTH, delta);
+      const aim = damp3(controls.target, goalTarget.current, CAMERA_SMOOTH, delta);
+      moving = pos || aim;
+      if (!moving) follow.current = false;
     } else if (introduce && !pointerDown.current) {
+      moving = true;
       const next = offset.current.copy(camera.position).sub(controls.target);
       const orbit = spherical.current.setFromVector3(next);
       orbit.theta += delta * 0.08;
@@ -192,6 +212,7 @@ function StudioCamera({
     applying.current = true;
     controls.update();
     applying.current = false;
+    if (moving || pointerDown.current) invalidate();
   });
 
   return (
@@ -213,6 +234,7 @@ function StudioCamera({
       }}
       onEnd={() => {
         pointerDown.current = false;
+        invalidate();
       }}
       onChange={() => {
         if (applying.current) return;
@@ -235,6 +257,8 @@ function Atmosphere({
   const key = useRef<THREE.DirectionalLight>(null);
   const started = useRef<number | null>(null);
 
+  const invalidate = useThree((state) => state.invalidate);
+
   useFrame(({ clock }) => {
     const renderer = rendererRef.current;
     if (!play) {
@@ -250,6 +274,7 @@ function Atmosphere({
       spot.current.position.x = THREE.MathUtils.lerp(-4.4, 4.4, eased);
       spot.current.intensity = t < 0.78 ? 22 : Math.max(0, 22 * (1 - (t - 0.78) / 0.22));
     }
+    if (t < 1) invalidate();
   });
 
   return (
@@ -343,15 +368,11 @@ function ReadyFlag({ onReady }: { onReady: () => void }) {
 
 function ModelSwap({
   url,
-  finish,
   doorOpen,
-  markers,
   profile,
 }: {
   url: string;
-  finish: ProceduralFinish;
   doorOpen: boolean;
-  markers: ReturnType<typeof markersFor>;
   profile: ReturnType<typeof modelProfile>;
 }) {
   const [shown, setShown] = useState({ url, profile });
@@ -359,6 +380,7 @@ function ModelSwap({
   const amount = useRef(1);
   const group = useRef<THREE.Group>(null);
   const next = useRef({ url, profile });
+  const invalidate = useThree((state) => state.invalidate);
 
   useEffect(() => {
     next.current = { url, profile };
@@ -368,7 +390,8 @@ function ModelSwap({
   useFrame((_, delta) => {
     const node = group.current;
     if (!node) return;
-    amount.current = THREE.MathUtils.damp(amount.current, leaving.current ? 0 : 1, 5.5, delta);
+    const goal = leaving.current ? 0 : 1;
+    amount.current = THREE.MathUtils.damp(amount.current, goal, 5.5, delta);
     const reveal = amount.current;
     node.position.x = (1 - reveal) * 2.4;
     node.scale.setScalar(0.88 + 0.12 * reveal);
@@ -376,29 +399,43 @@ function ModelSwap({
       leaving.current = false;
       setShown({ url: next.current.url, profile: next.current.profile });
     }
+    if (Math.abs(reveal - goal) > 0.004 || leaving.current) invalidate();
   });
 
   return (
     <group ref={group}>
-      <GlbCar
-        url={shown.url}
-        finish={finish}
-        doorOpen={doorOpen}
-        markers={markers}
-        profile={shown.profile}
-      />
+      <GlbCar url={shown.url} doorOpen={doorOpen} profile={shown.profile} />
     </group>
   );
 }
 
-export function CarScene({
-  finish,
+function LiveProcedural() {
+  const version = useSyncExternalStore(subscribeStage, stageVersion, stageVersion);
+  void version;
+  return <ProceduralCar finish={stageLive.finish} />;
+}
+
+function LiveMarkers({ scaleY }: { scaleY: number }) {
+  const version = useSyncExternalStore(subscribeStage, stageVersion, stageVersion);
+  void version;
+  const markers = markersFor({
+    brakes: stageLive.brakes,
+    wheels: stageLive.wheels,
+    engine: stageLive.engine,
+    rims: stageLive.rims,
+    focus: stageLive.focus,
+  });
+
+  return markers.map((marker) => {
+    const position = marker.scaleY
+      ? worldPoint(marker.position, [1, scaleY, 1], true)
+      : marker.position;
+    return <Hotspot key={marker.id} position={position} label={marker.label} />;
+  });
+}
+
+function CarSceneView({
   scale,
-  focus,
-  brakes,
-  wheels,
-  rims,
-  engine,
   source,
   vehicleId,
   modelUrl,
@@ -412,50 +449,32 @@ export function CarScene({
   rendererRef,
 }: CarSceneProps) {
   const profile = modelProfile(vehicleId);
-  const frame = useMemo(() => cameraFrame(focus, profile), [focus, profile]);
-  const markers = useMemo(
-    () => markersFor({ brakes, wheels, engine, rims, focus }),
-    [brakes, wheels, engine, rims, focus],
-  );
 
   return (
     <>
       <Atmosphere play={introduce} lite={lite} rendererRef={rendererRef} />
-      <StudioCamera frame={frame} introduce={introduce} command={command} />
+      <StudioCamera introduce={introduce} command={command} vehicleId={vehicleId} />
       <group scale={[scale[0], 1, scale[2]]}>
         <ModelBoundary
           fallback={
             <>
-              <ProceduralCar finish={finish} />
+              <LiveProcedural />
               <ReadyFlag onReady={onReady} />
             </>
           }
         >
           <Suspense fallback={null}>
             {source === "glb" && texturesReady ? (
-              <ModelSwap
-                url={modelUrl}
-                finish={finish}
-                doorOpen={doorOpen}
-                markers={markers}
-                profile={profile}
-              />
+              <ModelSwap url={modelUrl} doorOpen={doorOpen} profile={profile} />
             ) : source === "procedural" ? (
-              <ProceduralCar finish={finish} />
+              <LiveProcedural />
             ) : null}
             {source === "procedural" || (source === "glb" && texturesReady) ? (
               <ReadyFlag onReady={onReady} />
             ) : null}
           </Suspense>
         </ModelBoundary>
-        {source === "glb"
-          ? null
-          : markers.map((marker) => {
-              const position = marker.scaleY
-                ? worldPoint(marker.position, [1, scale[1], 1], true)
-                : marker.position;
-              return <Hotspot key={marker.id} position={position} label={marker.label} />;
-            })}
+        {source === "glb" ? null : <LiveMarkers scaleY={scale[1]} />}
       </group>
       <LoadSignals source={source} onProgress={onProgress} />
       <PauseWhenHidden />
@@ -463,19 +482,23 @@ export function CarScene({
   );
 }
 
+export const CarScene = memo(CarSceneView);
+
 function PauseWhenHidden() {
   const set = useThree((state) => state.set);
+  const invalidate = useThree((state) => state.invalidate);
 
   useEffect(() => {
     const onChange = () => {
-      set({ frameloop: document.hidden ? "never" : "always" });
+      set({ frameloop: document.hidden ? "never" : "demand" });
+      if (!document.hidden) invalidate();
     };
     document.addEventListener("visibilitychange", onChange);
     return () => {
       document.removeEventListener("visibilitychange", onChange);
-      set({ frameloop: "always" });
+      set({ frameloop: "demand" });
     };
-  }, [set]);
+  }, [set, invalidate]);
 
   return null;
 }

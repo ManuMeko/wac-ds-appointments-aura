@@ -8,14 +8,15 @@
  */
 
 import { Html, useGLTF } from "@react-three/drei";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import type { GLTFLoader } from "three-stdlib";
 import * as THREE from "three";
 
-import type { MarkerSpec, ModelProfile } from "@/components/configurator/carLayout";
+import type { ModelProfile } from "@/components/configurator/carLayout";
 import type { ProceduralFinish } from "@/components/configurator/ProceduralCar";
+import { markerVisible, stageLive } from "@/components/configurator/stageLive";
 
 const ktx2Loader = new KTX2Loader();
 ktx2Loader.setTranscoderPath("/basis/");
@@ -122,11 +123,12 @@ function applyFinish(list: Tuned[], finish: ProceduralFinish) {
     if (item.role === "body") {
       material.color.copy(original.color);
       material.map = original.map;
-      if (finish.paintActive) {
-        material.color.set(finish.paint);
-        material.map = null;
+      const nextMap = finish.paintActive ? null : original.map;
+      if (material.map !== nextMap) {
+        material.map = nextMap;
+        material.needsUpdate = true;
       }
-      material.needsUpdate = true;
+      if (finish.paintActive) material.color.set(finish.paint);
       continue;
     }
 
@@ -143,8 +145,16 @@ function applyFinish(list: Tuned[], finish: ProceduralFinish) {
         material.opacity = finish.lite ? Math.max(finish.glassOpacity, 0.55) : finish.glassOpacity;
         material.transparent = true;
         material.roughness = Math.max(original.roughness, finish.glassRoughness);
-        if (material instanceof THREE.MeshPhysicalMaterial) {
-          material.transmission = finish.lite ? 0 : finish.glassTransmission;
+      }
+      if (material instanceof THREE.MeshPhysicalMaterial) {
+        const nextTransmission = finish.glassActive
+          ? finish.lite
+            ? 0
+            : finish.glassTransmission
+          : original.transmission;
+        if (material.transmission !== nextTransmission) {
+          material.transmission = nextTransmission;
+          material.needsUpdate = true;
         }
       }
       continue;
@@ -166,10 +176,54 @@ function applyFinish(list: Tuned[], finish: ProceduralFinish) {
     material.emissiveIntensity = original.emissiveIntensity;
     const highlighted = item.role === "tires" ? finish.wheels : finish.brakes;
     if (highlighted) {
-      material.emissive.set("#f97316");
-      material.emissiveIntensity = item.role === "tires" ? 0.22 : 0.75;
+      material.emissive.set("#fb923c");
+      material.emissiveIntensity = item.role === "tires" ? 0.035 : 0.09;
     }
   }
+}
+
+function pulseHighlight(list: Tuned[], lift: number) {
+  for (const item of list) {
+    if (item.role === "brakes" && stageLive.finish.brakes) {
+      item.material.emissiveIntensity = 0.09 + lift * 0.22;
+    }
+    if (item.role === "tires" && stageLive.finish.wheels) {
+      item.material.emissiveIntensity = 0.035 + lift * 0.07;
+    }
+  }
+}
+
+function warmPrograms(
+  renderer: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+  camera: THREE.Camera,
+  list: Tuned[],
+) {
+  renderer.compile(scene, camera);
+  const bodies = list.filter((item) => item.role === "body");
+  for (const item of bodies) {
+    item.material.map = null;
+    item.material.needsUpdate = true;
+  }
+  renderer.compile(scene, camera);
+  for (const item of bodies) {
+    item.material.map = item.original.map;
+    item.material.needsUpdate = true;
+  }
+  const glasses = list.filter(
+    (item): item is Tuned & { material: THREE.MeshPhysicalMaterial } =>
+      item.role === "glass" && item.material instanceof THREE.MeshPhysicalMaterial,
+  );
+  for (const item of glasses) {
+    item.material.transmission = item.material.transmission > 0 ? 0 : 1;
+    item.material.needsUpdate = true;
+  }
+  renderer.compile(scene, camera);
+  for (const item of glasses) {
+    item.material.transmission = item.original.transmission;
+    item.material.needsUpdate = true;
+  }
+  renderer.compile(scene, camera);
 }
 
 function localPoint(node: THREE.Object3D, place: "center" | "roof" | "hood") {
@@ -186,46 +240,73 @@ function localPoint(node: THREE.Object3D, place: "center" | "roof" | "hood") {
   return point;
 }
 
+const HOTSPOT_LABEL: Record<string, string> = {
+  brakes: "Frenos",
+  wheels: "Ruedas",
+  rims: "Llantas",
+  "rims-offset": "Llantas",
+  glass: "Lunas",
+  body: "Pintura",
+  engine: "Aceite",
+};
+
 function FollowHotspot({
   node,
   label,
   place,
+  slot,
 }: {
   node: THREE.Object3D;
   label: string;
   place: "center" | "roof" | "hood";
+  slot: string;
 }) {
   const group = useRef<THREE.Group>(null);
   const ring = useRef<THREE.Mesh>(null);
+  const labelRef = useRef<HTMLSpanElement>(null);
   const local = useMemo(() => localPoint(node, place), [node, place]);
   const scratch = useMemo(() => new THREE.Vector3(), []);
+  const pulse = useRef(0);
+  const wasVisible = useRef(false);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, invalidate }) => {
     const current = group.current;
     const parent = current?.parent;
     if (!current || !parent) return;
+    const visible = markerVisible(slot);
+    if (visible !== wasVisible.current) {
+      wasVisible.current = visible;
+      current.visible = visible;
+      if (labelRef.current) labelRef.current.style.visibility = visible ? "visible" : "hidden";
+      if (visible) pulse.current = clock.elapsedTime;
+    }
+    if (!visible) return;
     node.localToWorld(scratch.copy(local));
     parent.worldToLocal(scratch);
     current.position.copy(scratch);
     if (!ring.current) return;
-    ring.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 3.2) * 0.14);
+    const age = clock.elapsedTime - pulse.current;
+    const fade = age < 0.7 ? 1 - age / 0.7 : 0;
+    ring.current.scale.setScalar(1 + Math.sin(age * 14) * 0.07 * fade);
+    if (fade > 0) invalidate();
   });
 
   return (
-    <group ref={group}>
+    <group ref={group} visible={false}>
       <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.075, 0.115, 40]} />
+        <ringGeometry args={[0.028, 0.046, 32]} />
         <meshBasicMaterial
-          color="#f97316"
+          color="#fb923c"
           transparent
-          opacity={0.95}
+          opacity={0.72}
           side={THREE.DoubleSide}
           depthTest={false}
         />
       </mesh>
-      <pointLight color="#f97316" intensity={2.2} distance={2.8} decay={2} />
-      <Html center position={[0, 0.18, 0]} zIndexRange={[12, 0]} style={{ pointerEvents: "none" }}>
-        <span className="cfg-hotspot">{label}</span>
+      <Html center position={[0, 0.1, 0]} zIndexRange={[12, 0]} style={{ pointerEvents: "none" }}>
+        <span ref={labelRef} className="cfg-hotspot" style={{ visibility: "hidden" }}>
+          {label}
+        </span>
       </Html>
     </group>
   );
@@ -233,15 +314,11 @@ function FollowHotspot({
 
 export function GlbCar({
   url,
-  finish,
   doorOpen,
-  markers,
   profile,
 }: {
   url: string;
-  finish: ProceduralFinish;
   doorOpen: boolean;
-  markers: MarkerSpec[];
   profile: ModelProfile;
 }) {
   const gltf = useGLTF(url, true, true, extendCarLoader);
@@ -250,9 +327,15 @@ export function GlbCar({
     fitToStudio(clone);
     return clone;
   }, [gltf.scene]);
+  const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+  const camera = useThree((state) => state.camera);
+  const invalidate = useThree((state) => state.invalidate);
 
   const tuned = useRef<Tuned[]>([]);
   const door = useRef<THREE.Object3D | null>(null);
+  const seen = useRef(-1);
+  const glow = useRef(0);
 
   useLayoutEffect(() => {
     const logo = profile.stripLogos ? findLogoTexture(model) : null;
@@ -297,38 +380,63 @@ export function GlbCar({
     });
 
     tuned.current = list;
+    warmPrograms(gl, scene, camera, list);
+    applyFinish(list, stageLive.finish);
+    seen.current = stageLive.version;
 
     return () => {
       list.forEach((item) => item.material.dispose());
       tuned.current = [];
       door.current = null;
+      seen.current = -1;
     };
-  }, [model, profile]);
-
-  useLayoutEffect(() => {
-    applyFinish(tuned.current, finish);
-  }, [finish, model]);
+  }, [model, profile, gl, scene, camera]);
 
   useFrame((_, delta) => {
+    if (seen.current !== stageLive.version && tuned.current.length > 0) {
+      seen.current = stageLive.version;
+      applyFinish(tuned.current, stageLive.finish);
+      glow.current = stageLive.finish.brakes || stageLive.finish.wheels ? 1 : 0;
+    }
+
+    let busy = false;
+    if (glow.current > 0) {
+      glow.current = Math.max(0, glow.current - delta / 0.65);
+      busy = glow.current > 0;
+      pulseHighlight(tuned.current, glow.current);
+    }
+
     const hinge = door.current;
     const spec = profile.door;
-    if (!hinge || !spec) return;
-    const target = doorOpen ? spec.angle : 0;
-    hinge.rotation[spec.axis] = THREE.MathUtils.damp(hinge.rotation[spec.axis], target, 5, delta);
+    if (hinge && spec) {
+      const target = doorOpen ? spec.angle : 0;
+      if (Math.abs(hinge.rotation[spec.axis] - target) > 0.002) {
+        hinge.rotation[spec.axis] = THREE.MathUtils.damp(hinge.rotation[spec.axis], target, 5, delta);
+        busy = true;
+      }
+    }
+    if (busy) invalidate();
   });
 
-  const anchors = markers.flatMap((marker) => {
-    const spec = profile.anchors[marker.id];
-    if (!spec) return [];
-    const node = model.getObjectByName(spec.node);
-    return node ? [{ id: marker.id, label: marker.label, node, place: spec.place }] : [];
-  });
+  const anchors = useMemo(() => {
+    return Object.entries(profile.anchors).flatMap(([id, spec]) => {
+      const node = model.getObjectByName(spec.node);
+      const label = HOTSPOT_LABEL[id];
+      return node && label ? [{ id, label, node, place: spec.place }] : [];
+    });
+  }, [model, profile]);
 
   return (
     <group>
       <primitive object={model} dispose={null} />
       {anchors.map((anchor) => (
-        <FollowHotspot key={anchor.id} node={anchor.node} label={anchor.label} place={anchor.place} />
+        <FollowHotspot
+          key={anchor.id}
+          slot={anchor.id}
+          node={anchor.node}
+          label={anchor.label}
+          place={anchor.place}
+        />
       ))}
     </group>
   );

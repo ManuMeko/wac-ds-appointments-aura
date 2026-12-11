@@ -3,11 +3,12 @@
 
 import { useGLTF } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 import {
   CarScene,
+  ScenePatch,
   type StageCommand,
 } from "@/components/configurator/CarScene";
 import { INTRO_CAMERA } from "@/components/configurator/carLayout";
@@ -43,7 +44,7 @@ function hasModel(response: Response) {
   return !type.includes("text/html");
 }
 
-export function ConfiguratorCanvas(props: ConfiguratorCanvasProps) {
+function ConfiguratorCanvasView(props: ConfiguratorCanvasProps) {
   const [source, setSource] = useState<"checking" | "glb" | "procedural">("checking");
   const [texturesReady, setTexturesReady] = useState(false);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -81,7 +82,7 @@ export function ConfiguratorCanvas(props: ConfiguratorCanvasProps) {
     <Canvas
       className="cfg-canvas"
       dpr={[1, 2]}
-      frameloop="always"
+      frameloop="demand"
       camera={{ position: INTRO_CAMERA.position, fov: 32, near: 0.1, far: 40 }}
       gl={{
         antialias: true,
@@ -103,7 +104,30 @@ export function ConfiguratorCanvas(props: ConfiguratorCanvasProps) {
         setTexturesReady(true);
       }}
     >
-      <CarScene {...props} source={source} texturesReady={texturesReady} rendererRef={rendererRef} />
+      <ScenePatch
+        focus={props.focus}
+        brakes={props.brakes}
+        wheels={props.wheels}
+        rims={props.rims}
+        engine={props.engine}
+        finish={props.finish}
+      />
+      <CarScene
+        scale={props.scale}
+        source={source}
+        vehicleId={props.vehicleId}
+        modelUrl={props.modelUrl}
+        lite={props.lite}
+        introduce={props.introduce}
+        doorOpen={props.doorOpen}
+        texturesReady={texturesReady}
+        command={props.command}
+        onProgress={props.onProgress}
+        onReady={props.onReady}
+        rendererRef={rendererRef}
+      />
     </Canvas>
   );
 }
+
+export const ConfiguratorCanvas = memo(ConfiguratorCanvasView);

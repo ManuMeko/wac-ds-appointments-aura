@@ -4,9 +4,12 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Component,
+  memo,
   useCallback,
+  useDeferredValue,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -149,26 +152,37 @@ export function ConfiguratorApp() {
   const paint = paintById(paintOn ? paintId : DEFAULT_PAINT_ID);
   const rim = rimById(rimsOn ? rimId : DEFAULT_RIM_ID);
   const glass = glassById(glassOn ? glassId : DEFAULT_GLASS_ID);
+  const sceneServices = useDeferredValue(serviceIds);
+  const sceneFocus = useDeferredValue(focus);
+  const scenePaintId = useDeferredValue(paintId);
+  const sceneRimId = useDeferredValue(rimId);
+  const sceneGlassId = useDeferredValue(glassId);
+  const scenePaintOn = sceneServices.includes("pintura");
+  const sceneRimsOn = sceneServices.includes("llantas");
+  const sceneGlassOn = sceneServices.includes("lunas");
+  const scenePaint = paintById(scenePaintOn ? scenePaintId : DEFAULT_PAINT_ID);
+  const sceneRim = rimById(sceneRimsOn ? sceneRimId : DEFAULT_RIM_ID);
+  const sceneGlass = glassById(sceneGlassOn ? sceneGlassId : DEFAULT_GLASS_ID);
 
   const finish = useMemo(
     () => ({
-      paint: paint.color,
-      rimColor: rim.color,
-      rimMetalness: rim.metalness,
-      rimRoughness: rim.roughness,
-      glassColor: glass.color,
-      glassOpacity: glass.opacity,
-      glassTransmission: glass.transmission,
-      glassRoughness: glass.roughness,
+      paint: scenePaint.color,
+      rimColor: sceneRim.color,
+      rimMetalness: sceneRim.metalness,
+      rimRoughness: sceneRim.roughness,
+      glassColor: sceneGlass.color,
+      glassOpacity: sceneGlass.opacity,
+      glassTransmission: sceneGlass.transmission,
+      glassRoughness: sceneGlass.roughness,
       bodyScaleY: vehicle.scale[1],
-      brakes: serviceIds.includes("frenos"),
-      wheels: serviceIds.includes("neumaticos"),
+      brakes: sceneServices.includes("frenos"),
+      wheels: sceneServices.includes("neumaticos"),
       lite,
-      paintActive: paintOn,
-      rimsActive: rimsOn,
-      glassActive: glassOn,
+      paintActive: scenePaintOn,
+      rimsActive: sceneRimsOn,
+      glassActive: sceneGlassOn,
     }),
-    [paint, rim, glass, vehicle.scale, serviceIds, lite, paintOn, rimsOn, glassOn],
+    [scenePaint, sceneRim, sceneGlass, vehicle.scale, sceneServices, lite, scenePaintOn, sceneRimsOn, sceneGlassOn],
   );
 
   const bookingHref = buildReservarHref({
@@ -245,27 +259,23 @@ export function ConfiguratorApp() {
     nudge(action);
   }
 
-  function toggleService(id: string) {
+  const idsRef = useRef(serviceIds);
+  const toggleService = useCallback((id: string) => {
     const service = serviceById(id);
     if (!service) return;
-    const exists = serviceIds.includes(id);
-    const next = exists
-      ? serviceIds.filter((item) => item !== id)
-      : [...serviceIds, id];
-    setServiceIds(next);
-
-    if (!exists) {
-      setFocus(service.zone);
-      return;
+    const exists = idsRef.current.includes(id);
+    const next = exists ? idsRef.current.filter((item) => item !== id) : [...idsRef.current, id];
+    idsRef.current = next;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      try {
+        navigator.vibrate?.(10);
+      } catch {
+        /* este dispositivo no vibra */
+      }
     }
-
-    if (focus !== service.zone) return;
-    const fallback = [...next]
-      .reverse()
-      .map((item) => serviceById(item)?.zone)
-      .find((zone): zone is ConfiguratorZone => Boolean(zone));
-    setFocus(fallback ?? null);
-  }
+    setServiceIds(next);
+    setFocus(exists ? null : service.zone);
+  }, []);
 
   const showLoader = mode !== "static" && !reveal;
   const staticView = mode === "static";
@@ -293,11 +303,11 @@ export function ConfiguratorApp() {
             <ConfiguratorCanvas
               finish={finish}
               scale={vehicle.scale}
-              focus={focus}
-              brakes={serviceIds.includes("frenos")}
-              wheels={serviceIds.includes("neumaticos")}
-              rims={rimsOn}
-              engine={serviceIds.includes("aceite")}
+              focus={sceneFocus}
+              brakes={sceneServices.includes("frenos")}
+              wheels={sceneServices.includes("neumaticos")}
+              rims={sceneRimsOn}
+              engine={sceneServices.includes("aceite")}
               vehicleId={vehicleType}
               modelUrl={vehicle.modelUrl}
               lite={lite}
@@ -446,7 +456,7 @@ export function ConfiguratorApp() {
         <div className="cfg-panel-foot">
           <p className="cfg-total" aria-live="polite">
             <span>Orientativo</span>
-            <strong>{total ? formatRange(total.min, total.max) : "Sin servicios"}</strong>
+            <AnimatedTotal min={total?.min ?? null} max={total?.max ?? null} />
           </p>
           {step < 3 ? (
             <button
@@ -585,65 +595,141 @@ function ServiceStep({
         Los mecánicos acercan la cámara. Pintura, llantas y lunas cambian el coche al momento.
       </p>
       <ul className="cfg-services">
-        {CONFIGURATOR_SERVICES.map((service) => {
-          const selected = serviceIds.includes(service.id);
-          return (
-            <li key={service.id}>
-              <button
-                type="button"
-                className="cfg-service"
-                aria-pressed={selected}
-                onClick={() => onToggle(service.id)}
-              >
-                <span>
-                  <strong>{service.name}</strong>
-                  <small>{service.description}</small>
-                </span>
-                <span className="cfg-service-price">
-                  {formatRange(service.priceMin, service.priceMax)}
-                </span>
-              </button>
-              {selected && service.id === "pintura" ? (
-                <Swatches
-                  label="Color de carrocería"
-                  value={paintId}
-                  options={PAINT_FINISHES.map((item) => ({
-                    id: item.id,
-                    name: item.name,
-                    color: item.color,
-                  }))}
-                  onChange={onPaint}
-                />
-              ) : null}
-              {selected && service.id === "llantas" ? (
-                <Swatches
-                  label="Acabado de llanta"
-                  value={rimId}
-                  options={RIM_FINISHES.map((item) => ({
-                    id: item.id,
-                    name: item.name,
-                    color: item.color,
-                  }))}
-                  onChange={onRim}
-                />
-              ) : null}
-              {selected && service.id === "lunas" ? (
-                <Swatches
-                  label="Tintado"
-                  value={glassId}
-                  options={GLASS_FINISHES.map((item) => ({
-                    id: item.id,
-                    name: item.name,
-                    color: item.id === "claro" ? "#d5e2ec" : item.id === "medio" ? "#5c6b7a" : "#1c242c",
-                  }))}
-                  onChange={onGlass}
-                />
-              ) : null}
-            </li>
-          );
-        })}
+        {CONFIGURATOR_SERVICES.map((service) => (
+          <ServiceRow
+            key={service.id}
+            service={service}
+            selected={serviceIds.includes(service.id)}
+            paintId={paintId}
+            rimId={rimId}
+            glassId={glassId}
+            onToggle={onToggle}
+            onPaint={onPaint}
+            onRim={onRim}
+            onGlass={onGlass}
+          />
+        ))}
       </ul>
     </>
+  );
+}
+
+const ServiceRow = memo(function ServiceRow({
+  service,
+  selected,
+  paintId,
+  rimId,
+  glassId,
+  onToggle,
+  onPaint,
+  onRim,
+  onGlass,
+}: {
+  service: (typeof CONFIGURATOR_SERVICES)[number];
+  selected: boolean;
+  paintId: string;
+  rimId: string;
+  glassId: string;
+  onToggle: (id: string) => void;
+  onPaint: (id: string) => void;
+  onRim: (id: string) => void;
+  onGlass: (id: string) => void;
+}) {
+  return (
+    <li>
+      <button
+        type="button"
+        className="cfg-service"
+        aria-pressed={selected}
+        onClick={() => onToggle(service.id)}
+      >
+        <span className="cfg-check" aria-hidden="true" />
+        <span className="cfg-service-copy">
+          <strong>{service.name}</strong>
+          <small>{service.description}</small>
+        </span>
+        <span className="cfg-service-price">
+          {formatRange(service.priceMin, service.priceMax)}
+        </span>
+      </button>
+      {selected && service.id === "pintura" ? (
+        <Swatches
+          label="Color de carrocería"
+          value={paintId}
+          options={PAINT_FINISHES.map((item) => ({
+            id: item.id,
+            name: item.name,
+            color: item.color,
+          }))}
+          onChange={onPaint}
+        />
+      ) : null}
+      {selected && service.id === "llantas" ? (
+        <Swatches
+          label="Acabado de llanta"
+          value={rimId}
+          options={RIM_FINISHES.map((item) => ({
+            id: item.id,
+            name: item.name,
+            color: item.color,
+          }))}
+          onChange={onRim}
+        />
+      ) : null}
+      {selected && service.id === "lunas" ? (
+        <Swatches
+          label="Tintado"
+          value={glassId}
+          options={GLASS_FINISHES.map((item) => ({
+            id: item.id,
+            name: item.name,
+            color: item.id === "claro" ? "#d5e2ec" : item.id === "medio" ? "#5c6b7a" : "#1c242c",
+          }))}
+          onChange={onGlass}
+        />
+      ) : null}
+    </li>
+  );
+});
+
+function AnimatedTotal({ min, max }: { min: number | null; max: number | null }) {
+  const node = useRef<HTMLElement>(null);
+  const shown = useRef<{ min: number; max: number } | null>(null);
+
+  useLayoutEffect(() => {
+    const el = node.current;
+    if (!el) return;
+    if (min == null || max == null) {
+      el.textContent = "Sin servicios";
+      shown.current = null;
+      return;
+    }
+    const from = shown.current;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!from || reduce || (from.min === min && from.max === max)) {
+      el.textContent = formatRange(min, max);
+      shown.current = { min, max };
+      return;
+    }
+    const origin = from;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 420);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const nextMin = Math.round(origin.min + (min - origin.min) * eased);
+      const nextMax = Math.round(origin.max + (max - origin.max) * eased);
+      shown.current = { min: nextMin, max: nextMax };
+      el.textContent = formatRange(nextMin, nextMax);
+      if (t < 1) frame = window.requestAnimationFrame(tick);
+      else shown.current = { min, max };
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
+  }, [min, max]);
+
+  return (
+    <strong ref={node}>{min == null || max == null ? "Sin servicios" : formatRange(min, max)}</strong>
   );
 }
 
