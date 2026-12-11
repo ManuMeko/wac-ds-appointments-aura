@@ -1,21 +1,23 @@
 import { auraConfig } from "@/data/aura";
+import { salviaConfig } from "@/data/salvia";
 import { tallerConfig } from "@/data/taller";
 import type { DemoConfig, DemoId } from "@/data/types";
 
 /**
  * Configuración activa del sitio.
  *
- * NEXT_PUBLIC_DEMO elige el contenido y el tema (aura | taller).
+ * NEXT_PUBLIC_DEMO elige el contenido y el tema (aura | taller | salvia).
  * Cada demo declara su slug. NEXT_PUBLIC_BUSINESS_SLUG, si existe,
  * sustituye solo ese slug al hablar con el API.
  *
- * `demos.taller` es Motorline. Si la variable pide una demo
- * que no está en el mapa, se usa Aura.
+ * `demos.taller` es Motorline. `demos.salvia` es el restaurante.
+ * Si la variable pide una demo que no está en el mapa, se usa Aura.
  */
 
 const demos: Record<DemoId, DemoConfig | null> = {
   aura: auraConfig,
   taller: tallerConfig,
+  salvia: salviaConfig,
 };
 
 function selectDemo(): DemoConfig {
@@ -23,6 +25,10 @@ function selectDemo(): DemoConfig {
 
   if (requested === "taller" && demos.taller) {
     return demos.taller;
+  }
+
+  if (requested === "salvia" && demos.salvia) {
+    return demos.salvia;
   }
 
   return demos.aura ?? auraConfig;

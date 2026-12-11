@@ -11,6 +11,10 @@ import { LiveSlots } from "@/components/home/LiveSlots";
 import { OwnerControlSection } from "@/components/home/OwnerControlSection";
 import { PhilosophySection } from "@/components/home/PhilosophySection";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
+import { SalviaExperience } from "@/components/home/SalviaExperience";
+import { SalviaHero } from "@/components/home/SalviaHero";
+import { SalviaMenu } from "@/components/home/SalviaMenu";
+import { SalviaTeam } from "@/components/home/SalviaTeam";
 import { ScrollSequence } from "@/components/home/ScrollSequence";
 import { ServicesSection } from "@/components/home/ServicesSection";
 import { StatBand } from "@/components/home/StatBand";
@@ -59,6 +63,24 @@ export const metadata: Metadata = {
 ========================================================= */
 
 export default function Home() {
+  if (business.theme === "salvia") {
+    return (
+      <div className="salvia-home min-h-screen overflow-x-hidden bg-(--canvas) text-(--ink)">
+        <JsonLd />
+        <SiteHeader overSequence />
+        <main>
+          <SalviaHero />
+          <SalviaMenu />
+          <SalviaExperience />
+          <SalviaTeam />
+          <ReviewsSection />
+          <ContactSection />
+        </main>
+        <SiteFooter />
+      </div>
+    );
+  }
+
   const aura = business.theme === "aura";
   const sequence = business.scrollSequence;
   const framesReady = aura ? scrollSequenceReady(sequence) : Boolean(sequence);

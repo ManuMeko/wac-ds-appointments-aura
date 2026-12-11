@@ -23,7 +23,13 @@ let chromeCache: HeaderChrome = VIDEO_TOP_CHROME;
 let auraChrome: HeaderChrome = AURA_REST;
 
 function subscribeHeaderChrome(onChange: () => void) {
-  if (business.theme !== "taller" && business.theme !== "aura") return () => {};
+  if (
+    business.theme !== "taller" &&
+    business.theme !== "aura" &&
+    business.theme !== "salvia"
+  ) {
+    return () => {};
+  }
 
   window.addEventListener("scroll", onChange, { passive: true });
   document.addEventListener("scroll", onChange, { passive: true, capture: true });
@@ -69,7 +75,7 @@ function readAuraChrome(): HeaderChrome {
 
 function readHeaderChrome(): HeaderChrome {
   if (business.theme === "aura") return readAuraChrome();
-  if (business.theme !== "taller") return AURA_REST;
+  if (business.theme !== "taller" && business.theme !== "salvia") return AURA_REST;
 
   const scrolledPx = Math.max(
     window.scrollY,
@@ -100,6 +106,9 @@ function readHeaderChrome(): HeaderChrome {
 
 function getHeaderChromeServerSnapshot(overSequence: boolean): HeaderChrome {
   if (business.theme === "taller") return VIDEO_TOP_CHROME;
+  if (business.theme === "salvia") {
+    return overSequence ? VIDEO_TOP_CHROME : AURA_REST;
+  }
   if (overSequence) return AURA_VIDEO;
   return AURA_REST;
 }
@@ -151,10 +160,16 @@ function businessAccessClass(aura: boolean, onVideo: boolean, mobile = false) {
   const focus =
     "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
 
+  const salvia = business.theme === "salvia";
+
   if (mobile) {
-    return aura
-      ? `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#6b5344] bg-white text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 hover:bg-[#f8f1e9] ${focus} focus-visible:outline-[#8b6d59]`
-      : `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#f97316] bg-[#1c1917] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#fff7ed] transition-colors duration-200 hover:bg-[#292524] ${focus} focus-visible:outline-[#f97316]`;
+    if (aura) {
+      return `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#6b5344] bg-white text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors duration-200 hover:bg-[#f8f1e9] ${focus} focus-visible:outline-[#8b6d59]`;
+    }
+    if (salvia) {
+      return `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#4A5D46] bg-[#F7F4EE] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1C1B18] transition-colors duration-200 hover:bg-[#EFEAE0] ${focus} focus-visible:outline-[#4A5D46]`;
+    }
+    return `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#f97316] bg-[#1c1917] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#fff7ed] transition-colors duration-200 hover:bg-[#292524] ${focus} focus-visible:outline-[#f97316]`;
   }
 
   const base =
@@ -166,6 +181,14 @@ function businessAccessClass(aura: boolean, onVideo: boolean, mobile = false) {
 
   if (aura) {
     return `${base} border-[#8b6d59]/40 bg-[#f8f1e9]/85 text-[#3f342c] hover:bg-[#efe4d8] ${focus} focus-visible:outline-[#8b6d59]`;
+  }
+
+  if (salvia && onVideo) {
+    return `${base} border-[#F7F4EE]/45 bg-[#1C1B18]/55 text-[#F7F4EE] hover:bg-[#1C1B18]/75 ${focus} focus-visible:outline-[#F7F4EE]`;
+  }
+
+  if (salvia) {
+    return `${base} border-[#4A5D46]/35 bg-[#F7F4EE]/85 text-[#1C1B18] hover:bg-[#EFEAE0] ${focus} focus-visible:outline-[#4A5D46]`;
   }
 
   if (onVideo) {
@@ -207,7 +230,7 @@ export function SiteHeader({
   const onVideo = chrome.onVideo;
   const aura = business.theme === "aura";
   const auraOnVideo = aura && onVideo;
-  const reserveHeader = aura && pathname !== "/";
+  const reserveHeader = (aura || business.theme === "salvia") && pathname !== "/";
 
   function closeMobileMenu() {
     setMobileMenuOpen(false);

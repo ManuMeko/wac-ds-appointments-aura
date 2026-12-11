@@ -4,7 +4,11 @@ import { business } from "@/config/business";
 
 export default function manifest(): MetadataRoute.Manifest {
   const mark =
-    business.theme === "taller" ? "/icons/taller.svg" : "/icons/aura.svg";
+    business.theme === "taller"
+      ? "/icons/taller.svg"
+      : business.theme === "salvia"
+        ? "/icons/salvia.svg"
+        : "/icons/aura.svg";
 
   return {
     name: business.brand.name,

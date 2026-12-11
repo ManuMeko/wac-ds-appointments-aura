@@ -15,6 +15,7 @@ import {
 } from "react";
 
 import { business } from "@/config/business";
+import { asRestaurant } from "@/lib/restaurantCopy";
 import {
   ApiError,
   apiGet,
@@ -1222,16 +1223,18 @@ export default function ProfessionalsPage() {
         <div>
 
           <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#a18c7f]">
-            Profesionales
+            {asRestaurant("Profesionales", "Sala")}
           </div>
 
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#2f2925] md:text-4xl">
-            Equipo profesional
+            {asRestaurant("Equipo profesional", "Equipo de sala")}
           </h1>
 
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#796b62] md:text-base">
-            Gestiona el equipo, sus servicios, horarios,
-            disponibilidad para reservas y la información de cada profesional.
+            {asRestaurant(
+              "Gestiona el equipo, sus servicios, horarios, disponibilidad para reservas y la información de cada profesional.",
+              "Cocina, café y sala: horarios y quién puede recibir una mesa.",
+            )}
           </p>
 
         </div>
@@ -1455,11 +1458,14 @@ export default function ProfessionalsPage() {
         <div className="border-b border-[#eee7e1] px-6 py-5">
 
           <h2 className="text-lg font-semibold text-[#312b27]">
-            Profesionales
+            {asRestaurant("Profesionales", "Sala")}
           </h2>
 
           <p className="mt-1 text-sm text-[#8a7b71]">
-            Equipo asociado al negocio y configuración de reservas.
+            {asRestaurant(
+              "Equipo asociado al negocio y configuración de reservas.",
+              "Quién está en cocina, café y sala.",
+            )}
           </p>
 
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { asRestaurant } from "@/lib/restaurantCopy";
 import {
   useCallback,
   useEffect,
@@ -2161,12 +2162,14 @@ export default function BusinessSettingsPage() {
           </div>
 
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#2f2925] md:text-4xl">
-            Configuración del negocio
+            {asRestaurant("Configuración del negocio", "La casa")}
           </h1>
 
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#796b62] md:text-base">
-            Gestiona la identidad, contacto, ubicación, configuración regional
-            y reservas públicas de tu negocio.
+            {asRestaurant(
+              "Gestiona la identidad, contacto, ubicación, configuración regional y reservas públicas de tu negocio.",
+              "Identidad, contacto, horarios y reservas de mesa de Salvia.",
+            )}
           </p>
         </div>
 

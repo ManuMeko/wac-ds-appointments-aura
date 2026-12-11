@@ -14,6 +14,7 @@ import {
 
 import { BookingCanvas } from "@/components/booking/BookingCanvas";
 import { BookingHero } from "@/components/booking/BookingHero";
+import { SalviaBooking } from "@/components/booking/SalviaBooking";
 import {
   BookingStepCard,
   type BookingChip,
@@ -1603,6 +1604,14 @@ function TallerConfirmation({
 }
 
 export default function PublicBookingPage() {
+  if (business.theme === "salvia") {
+    return <SalviaBooking />;
+  }
+
+  return <AppointmentBookingPage />;
+}
+
+function AppointmentBookingPage() {
   const [
     step,
     setStep,

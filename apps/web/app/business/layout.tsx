@@ -17,6 +17,7 @@ import {
 } from "next/navigation";
 
 import { business } from "@/config/business";
+import { asRestaurant } from "@/lib/restaurantCopy";
 import { Noise } from "@/components/motion/Noise";
 import { Reveal } from "@/components/motion/Reveal";
 import {
@@ -69,7 +70,7 @@ type NavigationItem = {
 const BUSINESS_SESSION_STORAGE_KEY =
   "wacds_business_session";
 
-const navigationItems: NavigationItem[] = [
+const standardNavigation: NavigationItem[] = [
   {
     label:
       "Dashboard",
@@ -136,6 +137,18 @@ const navigationItems: NavigationItem[] = [
       "/business/settings",
   },
 ];
+
+const salviaNavigation: NavigationItem[] = [
+  { label: "Dashboard", shortLabel: "Inicio", href: "/business" },
+  { label: "Reservas", shortLabel: "Mesas", href: "/business/appointments" },
+  { label: "Comensales", shortLabel: "Comensales", href: "/business/customers" },
+  { label: "Carta", shortLabel: "Carta", href: "/business/services" },
+  { label: "Sala", shortLabel: "Sala", href: "/business/professionals" },
+  { label: "Configuración", shortLabel: "Ajustes", href: "/business/settings" },
+];
+
+const navigationItems =
+  business.theme === "salvia" ? salviaNavigation : standardNavigation;
 
 /* =========================================================
    PATH
@@ -346,7 +359,7 @@ function getRoleDisplayName(
       return "Administrador";
 
     case "STAFF":
-      return "Personal";
+      return asRestaurant("Personal", "Sala");
 
     default:
       return "Business";
@@ -496,7 +509,9 @@ export default function BusinessLayout({
         className={
           business.theme === "taller"
             ? "business-login min-h-screen bg-[#100e0c] text-[#fafaf9]"
-            : "business-login min-h-screen bg-[#f3ebe3] text-[#2b2521]"
+            : business.theme === "salvia"
+              ? "business-login min-h-screen bg-[#F7F4EE] text-[#1C1B18]"
+              : "business-login min-h-screen bg-[#f3ebe3] text-[#2b2521]"
         }
       >
         {children}
@@ -560,7 +575,7 @@ export default function BusinessLayout({
               </span>
 
               <span className="text-sm text-[#7d6f66]">
-                Panel de negocio
+                {asRestaurant("Panel de negocio", "Panel del restaurante")}
               </span>
             </Link>
           </div>
@@ -569,7 +584,7 @@ export default function BusinessLayout({
 
           <nav className="flex-1 px-4 py-6">
             <div className="mb-3 px-3 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#5e534b]">
-              Gestión
+              {asRestaurant("Gestión", "Servicio")}
             </div>
 
             <div className="space-y-1">
@@ -624,8 +639,10 @@ export default function BusinessLayout({
               </div>
 
               <div className="mt-1 text-xs leading-5 text-[#7d7067]">
-                Gestiona citas, clientes, servicios y profesionales desde un
-                único espacio.
+                {asRestaurant(
+                  "Gestiona citas, clientes, servicios y profesionales desde un único espacio.",
+                  "Reservas, comensales y la carta, en el mismo panel.",
+                )}
               </div>
 
               {session && (
@@ -664,7 +681,7 @@ export default function BusinessLayout({
                 className="min-w-0"
               >
                 <div className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#5e534b]">
-                  Espacio Business
+                  {asRestaurant("Espacio Business", "Salvia")}
                 </div>
 
                 <div className="mt-0.5 truncate text-base font-semibold text-[#241f1b]">

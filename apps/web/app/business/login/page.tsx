@@ -1,5 +1,6 @@
 "use client";
 
+import { asRestaurant } from "@/lib/restaurantCopy";
 import {
   FormEvent,
   useEffect,
@@ -356,6 +357,7 @@ export default function BusinessLoginPage() {
   }
 
   const aura = business.theme === "aura";
+  const salvia = business.theme === "salvia";
   const reducedMotion = usePrefersReducedMotion();
   const sequence = business.scrollSequence;
   const poster = sequence
@@ -367,7 +369,7 @@ export default function BusinessLoginPage() {
     : `${business.hero.title} ${business.hero.highlightedTitle}`.replace(/\s+/g, " ").trim();
 
   return (
-    <div className={aura ? "biz-gate biz-gate-aura" : "biz-gate biz-gate-taller"}>
+    <div className={aura || salvia ? "biz-gate biz-gate-aura" : "biz-gate biz-gate-taller"}>
       <div className="biz-gate-mobile-bg" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={poster} alt="" />
@@ -413,8 +415,10 @@ export default function BusinessLoginPage() {
               <p className="biz-gate-eyebrow">WAC D.S.</p>
               <h1 className="biz-gate-title">Acceso Business</h1>
               <p className="biz-gate-lead">
-                Accede al panel privado para gestionar citas, clientes,
-                profesionales y servicios.
+                {asRestaurant(
+                  "Accede al panel privado para gestionar citas, clientes, profesionales y servicios.",
+                  "Accede al panel privado para gestionar reservas, comensales y la carta.",
+                )}
               </p>
             </div>
 

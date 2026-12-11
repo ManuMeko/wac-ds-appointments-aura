@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 
+import { asRestaurant } from "@/lib/restaurantCopy";
 import {
   ApiError,
   apiGet,
@@ -1292,16 +1293,18 @@ export default function ServicesPage() {
       <section className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
         <div>
           <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#a18c7f]">
-            Servicios
+            {asRestaurant("Servicios", "Carta")}
           </div>
 
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#2f2925] md:text-4xl">
-            Catálogo de servicios
+            {asRestaurant("Catálogo de servicios", "Carta del restaurante")}
           </h1>
 
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#796b62] md:text-base">
-            Gestiona los servicios, precios, duración y disponibilidad para
-            reservas.
+            {asRestaurant(
+              "Gestiona los servicios, precios, duración y disponibilidad para reservas.",
+              "Platos, precios y lo que la sala puede reservar.",
+            )}
           </p>
         </div>
 
@@ -1557,11 +1560,14 @@ export default function ServicesPage() {
 
         <div className="border-b border-[#eee7e1] px-6 py-5">
           <h2 className="text-lg font-semibold text-[#312b27]">
-            Servicios
+            {asRestaurant("Servicios", "Carta")}
           </h2>
 
           <p className="mt-1 text-sm text-[#8a7b71]">
-            Configuración de los servicios ofrecidos por el negocio.
+            {asRestaurant(
+              "Configuración de los servicios ofrecidos por el negocio.",
+              "Platos publicados en la carta.",
+            )}
           </p>
         </div>
 

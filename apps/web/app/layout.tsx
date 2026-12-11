@@ -1,7 +1,7 @@
 // apps/web/app/layout.tsx
 
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Geist, Outfit } from "next/font/google";
+import { Cormorant_Garamond, Fraunces, Geist, Manrope, Outfit } from "next/font/google";
 
 import { business } from "@/config/business";
 import { getSiteUrl } from "@/lib/site";
@@ -56,6 +56,24 @@ const outfit = Outfit({
   subsets: ["latin"],
   display: "swap",
   weight: ["300", "400", "500"],
+});
+
+/**
+ * Serif editorial de Salvia. Aura sigue en Cormorant y Motorline en Geist.
+ */
+const fraunces = Fraunces({
+  variable: "--font-salvia-serif",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+const manrope = Manrope({
+  variable: "--font-salvia-sans",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600"],
 });
 
 /* =========================================================
@@ -214,7 +232,12 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: business.theme === "taller" ? "/icons/taller.svg" : "/icons/aura.svg",
+        url:
+          business.theme === "taller"
+            ? "/icons/taller.svg"
+            : business.theme === "salvia"
+              ? "/icons/salvia.svg"
+              : "/icons/aura.svg",
         type: "image/svg+xml",
       },
     ],
@@ -272,7 +295,7 @@ export default function RootLayout({
     <html
       lang={business.seo.language}
       data-theme={business.theme}
-      className={`${geistSans.variable} ${cormorant.variable} ${outfit.variable}`}
+      className={`${geistSans.variable} ${cormorant.variable} ${outfit.variable} ${fraunces.variable} ${manrope.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">

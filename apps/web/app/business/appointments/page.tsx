@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+
+import { asRestaurant } from "@/lib/restaurantCopy";
 import WacCalendar from "@/components/ui/WacCalendar";
 
 import {
@@ -2566,16 +2568,18 @@ export default function BusinessAppointmentsPage() {
         <section className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div>
             <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#a18c7f]">
-              Agenda
+              {asRestaurant("Agenda", "Libro")}
             </div>
 
             <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#2f2925] md:text-4xl">
-              Citas
+              {asRestaurant("Citas", "Reservas")}
             </h1>
 
             <p className="mt-3 max-w-2xl text-sm leading-6 text-[#796b62] md:text-base">
-              Consulta, filtra y gestiona las reservas reales del negocio desde un
-              único lugar.
+              {asRestaurant(
+                "Consulta, filtra y gestiona las reservas reales del negocio desde un único lugar.",
+                "Consulta el libro: comida, cena, sala y terraza.",
+              )}
             </p>
           </div>
 
@@ -2612,7 +2616,7 @@ export default function BusinessAppointmentsPage() {
               </span>
 
               <span>
-                Nueva cita
+                {asRestaurant("Nueva cita", "Nueva reserva")}
               </span>
             </button>
           </div>
@@ -2649,7 +2653,7 @@ export default function BusinessAppointmentsPage() {
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <article className="bp-metric rounded-[22px] border border-[#e5ddd5] bg-white p-5 shadow-[0_10px_28px_rgba(62,49,41,0.04)]">
             <div className="text-sm text-[#7d7067]">
-              Citas del día
+              {asRestaurant("Citas del día", "Mesas del día")}
             </div>
 
             <div className="mt-3 text-3xl font-semibold tracking-[-0.04em] text-[#302a26]">
@@ -2918,7 +2922,7 @@ export default function BusinessAppointmentsPage() {
           <section className="flex flex-col gap-4 rounded-[24px] border border-[#ead3d3] bg-[#fbf1f1] p-5 md:flex-row md:items-center md:justify-between">
             <div>
               <div className="text-sm font-semibold text-[#8f5555]">
-                No se han podido cargar las citas
+                {asRestaurant("No se han podido cargar las citas", "No se han podido cargar las reservas")}
               </div>
 
               <div className="mt-1 text-sm text-[#946f6f]">
@@ -3024,7 +3028,7 @@ export default function BusinessAppointmentsPage() {
               <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#ded4cb] border-t-[#4c4038]" />
 
               <p className="mt-4 text-sm text-[#8b7c72]">
-                Cargando citas reales...
+                {asRestaurant("Cargando citas reales...", "Cargando el libro...")}
               </p>
             </div>
           )}
@@ -3036,7 +3040,7 @@ export default function BusinessAppointmentsPage() {
           && (
             <div className="bp-empty px-6 py-16 text-center">
               <div className="text-lg font-semibold text-[#342e2a]">
-                No hay citas que mostrar
+                {asRestaurant("No hay citas que mostrar", "No hay reservas que mostrar")}
               </div>
 
               <p className="mx-auto mt-2 max-w-xl text-sm leading-6 text-[#8b7c72]">
@@ -3062,7 +3066,7 @@ export default function BusinessAppointmentsPage() {
                   }
                   className="mt-5 rounded-full bg-[#342d28] px-5 py-2.5 text-sm font-semibold text-white"
                 >
-                  Nueva cita
+                  {asRestaurant("Nueva cita", "Nueva reserva")}
                 </button>
               )}
             </div>
@@ -3384,16 +3388,18 @@ export default function BusinessAppointmentsPage() {
             <div className="flex items-start justify-between gap-5 border-b border-[#e8dfd7] bg-white px-5 py-5 sm:px-7 md:px-8 md:py-6">
               <div>
                 <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#a08a7c]">
-                  Gestión de agenda
+                  {asRestaurant("Gestión de agenda", "Libro de mesas")}
                 </div>
 
                 <h2 className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-[#302a26]">
-                  Nueva cita
+                  {asRestaurant("Nueva cita", "Nueva reserva")}
                 </h2>
 
                 <p className="mt-2 max-w-2xl text-sm leading-6 text-[#81736a]">
-                  Selecciona cliente, profesional, servicio, fecha y uno de los
-                  horarios disponibles.
+                  {asRestaurant(
+                    "Selecciona cliente, profesional, servicio, fecha y uno de los horarios disponibles.",
+                    "Indica comensal, turno, zona y la hora de la mesa.",
+                  )}
                 </p>
               </div>
 
@@ -4019,8 +4025,8 @@ export default function BusinessAppointmentsPage() {
                   className="rounded-full bg-[#342d28] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(52,45,40,0.18)] transition hover:bg-[#241f1c] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {creating
-                    ? "Creando cita..."
-                    : "Crear cita"}
+                    ? asRestaurant("Creando cita...", "Anotando mesa...")
+                    : asRestaurant("Crear cita", "Crear reserva")}
                 </button>
               </div>
             </div>

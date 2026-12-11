@@ -22,7 +22,13 @@ export function Reveal({
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
-    if (business.theme !== "taller" && business.theme !== "aura") return;
+    if (
+      business.theme !== "taller" &&
+      business.theme !== "aura" &&
+      business.theme !== "salvia"
+    ) {
+      return;
+    }
 
     const reveal = () => node.classList.add("is-visible");
 
@@ -57,7 +63,7 @@ export function Reveal({
     );
   }
 
-  if (business.theme !== "taller") return children;
+  if (business.theme !== "taller" && business.theme !== "salvia") return children;
 
   return (
     <div

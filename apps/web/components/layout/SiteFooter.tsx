@@ -11,6 +11,7 @@ import { business } from "@/config/business";
 
 export function SiteFooter() {
   if (business.theme === "taller") return <TallerFooter />;
+  if (business.theme === "salvia") return <SalviaFooter />;
 
   return (
     <footer data-header-ink="light" className="bg-(--p-201c19) text-white">
@@ -116,6 +117,160 @@ export function SiteFooter() {
               Model 01 · Appointments
             </p>
           </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function SalviaFooter() {
+  const phoneHref = `tel:${business.contact.phoneHref}`;
+  const emailHref = `mailto:${business.contact.email}`;
+
+  return (
+    <footer
+      data-header-ink="light"
+      className="relative isolate overflow-hidden bg-[#1C1B18] text-[#F7F4EE]"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_-8%,rgba(74,93,70,0.4),transparent_54%),radial-gradient(ellipse_at_100%_100%,rgba(198,156,109,0.22),transparent_46%),radial-gradient(ellipse_at_0%_82%,rgba(74,93,70,0.16),transparent_42%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-10 bg-gradient-to-b from-[#E4DDD0]/80 to-transparent"
+      />
+      <div className="relative z-[1] mx-auto w-full max-w-[1440px] px-5 pt-16 pb-8 sm:px-8 lg:px-12 lg:pt-20 xl:px-16">
+        <div className="flex flex-col justify-between gap-10 border-b border-white/15 pb-12 lg:flex-row lg:items-end">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.32em] text-[#C69C6D]">
+              Cierre de servicio
+            </p>
+            <p className="mt-4 max-w-[14ch] text-balance font-serif text-[clamp(2.7rem,4.6vw,4.4rem)] leading-[0.96] tracking-[-0.035em] text-[#F7F4EE]">
+              La mesa, a la luz del día.
+            </p>
+          </div>
+          <a
+            href={business.hero.primaryCta.href}
+            className="inline-flex h-12 w-fit items-center justify-center rounded-full bg-[#4A5D46] px-7 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F7F4EE] shadow-[0_0_0_1px_rgba(198,156,109,0.4),0_12px_40px_rgba(74,93,70,0.55)] transition duration-300 hover:bg-[#3C4C39] hover:shadow-[0_0_0_1px_rgba(198,156,109,0.65),0_16px_48px_rgba(166,124,82,0.35)]"
+          >
+            Reservar mesa
+          </a>
+        </div>
+
+        <div className="grid gap-12 border-b border-white/15 py-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <a
+              href="#inicio"
+              aria-label={`${business.brand.name} - Inicio`}
+              className="inline-flex items-center gap-3"
+            >
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 font-serif text-xl text-[#C69C6D]">
+                {business.brand.monogram}
+              </span>
+              <span className="leading-none">
+                <span className="block font-serif text-[22px] tracking-[0.14em] text-[#F7F4EE]">
+                  {business.brand.shortName.toUpperCase()}
+                </span>
+                <span className="mt-1 block text-[9px] font-medium uppercase tracking-[0.34em] text-[#C69C6D]">
+                  {business.brandSuffix}
+                </span>
+              </span>
+            </a>
+            <p className="mt-5 max-w-[24rem] text-sm leading-6 text-[#C9C1B4]">
+              {business.brand.description}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C69C6D]">
+              Ubicación y horarios
+            </p>
+            <p className="mt-5 text-sm leading-6 text-[#F7F4EE]">
+              {business.contact.addressLine1}
+              <br />
+              {business.contact.addressLine2}
+            </p>
+            <ul className="mt-4 space-y-1.5 text-sm leading-6 text-[#C9C1B4]">
+              {business.openingHours.map((row) => (
+                <li key={row.days} className="flex justify-between gap-4">
+                  <span>{row.days}</span>
+                  <span className="text-[#F7F4EE]">{row.hours}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm leading-6 text-[#F7F4EE]">
+              Comida 13:30–16:00
+              <br />
+              Cena 20:00–23:30 · Terraza abierta
+            </p>
+            <div className="mt-4 flex flex-col gap-1.5 text-sm text-[#F7F4EE]">
+              <a href={phoneHref} className="w-fit transition-colors hover:text-[#C69C6D]">
+                {business.contact.phoneDisplay}
+              </a>
+              <a href={emailHref} className="w-fit transition-colors hover:text-[#C69C6D]">
+                {business.contact.email}
+              </a>
+            </div>
+          </div>
+
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C69C6D]">
+              Navegación
+            </p>
+            <nav aria-label="Navegación del pie de página" className="mt-5 flex flex-col gap-3">
+              {business.navigation.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className="w-fit text-sm text-[#F7F4EE] transition-colors duration-200 hover:text-[#C69C6D]"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C69C6D]">
+              Síguenos
+            </p>
+            <div className="mt-5 flex flex-col gap-3">
+              {business.socialLinks.map((item) => (
+                <a
+                  key={item.name}
+                  href={item.href}
+                  className="w-fit text-sm text-[#F7F4EE] transition-colors duration-200 hover:text-[#C69C6D]"
+                >
+                  {item.name}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <p
+          aria-hidden="true"
+          className="mt-8 select-none bg-[linear-gradient(180deg,#F7F4EE_18%,rgba(247,244,238,0.38))] bg-clip-text font-serif text-[clamp(4.4rem,17vw,11.5rem)] leading-[0.78] tracking-[-0.055em] text-transparent"
+        >
+          SALVIA
+        </p>
+
+        <div className="mt-6 flex flex-col justify-between gap-4 border-t border-white/15 pt-6 text-[11px] text-[#C9C1B4] sm:flex-row sm:items-center">
+          <p>{business.footer.copyright}</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            {business.legalLinks.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="transition-colors duration-200 hover:text-[#F7F4EE]"
+              >
+                {item.label}
+              </a>
+            ))}
+            <BusinessAccessLink />
+          </div>
+          <p className="uppercase tracking-[0.16em]">{business.footer.credit}</p>
         </div>
       </div>
     </footer>
@@ -250,13 +405,16 @@ function TallerFooter() {
 }
 
 function BusinessAccessLink() {
-  const taller = business.theme === "taller";
+  const variant =
+    business.theme === "taller"
+      ? "biz-access-taller"
+      : business.theme === "salvia"
+        ? "biz-access-salvia"
+        : "biz-access-aura";
 
   return (
-    <a
-      href="/business/login"
-      className={taller ? "biz-access biz-access-taller" : "biz-access biz-access-aura"}
-    >
+    <a href="/business/login" className={`biz-access ${variant}`}>
+
       <LockIcon />
       Acceso negocio
     </a>

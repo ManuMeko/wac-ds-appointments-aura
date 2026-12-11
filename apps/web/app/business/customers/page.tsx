@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 
+import { asRestaurant } from "@/lib/restaurantCopy";
 import {
   ApiError,
   apiGet,
@@ -1111,15 +1112,18 @@ export default function CustomersPage() {
         <div>
 
           <div className="text-xs font-semibold uppercase tracking-[0.22em] text-[#a18c7f]">
-            Clientes
+            {asRestaurant("Clientes", "Comensales")}
           </div>
 
           <h1 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#2f2925] md:text-4xl">
-            Gestión de clientes
+            {asRestaurant("Gestión de clientes", "Libro de comensales")}
           </h1>
 
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#796b62] md:text-base">
-            Consulta, crea y administra los clientes asociados a tu negocio.
+            {asRestaurant(
+              "Consulta, crea y administra los clientes asociados a tu negocio.",
+              "Quien reserva, quien repite y cómo contactar con la mesa.",
+            )}
           </p>
 
         </div>
@@ -1363,11 +1367,14 @@ export default function CustomersPage() {
         <div className="border-b border-[#eee7e1] px-6 py-5">
 
           <h2 className="text-lg font-semibold text-[#312b27]">
-            Clientes
+            {asRestaurant("Clientes", "Comensales")}
           </h2>
 
           <p className="mt-1 text-sm text-[#8a7b71]">
-            Base de clientes del negocio.
+            {asRestaurant(
+              "Base de clientes del negocio.",
+              "Comensales con reserva o visita.",
+            )}
           </p>
 
         </div>

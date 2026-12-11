@@ -10,6 +10,7 @@ import {
 } from "react";
 
 import { business } from "@/config/business";
+import { asRestaurant } from "@/lib/restaurantCopy";
 import {
   ApiError,
   apiGet,
@@ -140,47 +141,51 @@ const DEFAULT_TIMEZONE =
 
 const quickActions: QuickAction[] = [
   {
-    label:
-      "Ver agenda",
+    label: asRestaurant("Ver agenda", "Ver reservas"),
 
     href:
       "/business/appointments",
 
-    description:
+    description: asRestaurant(
       "Consulta y gestiona todas las citas.",
+      "Consulta y gestiona las mesas del día.",
+    ),
   },
 
   {
-    label:
-      "Añadir cliente",
+    label: asRestaurant("Añadir cliente", "Añadir comensal"),
 
     href:
       "/business/customers",
 
-    description:
+    description: asRestaurant(
       "Gestiona clientes e historial.",
+      "Gestiona comensales e historial.",
+    ),
   },
 
   {
-    label:
-      "Gestionar servicios",
+    label: asRestaurant("Gestionar servicios", "Gestionar la carta"),
 
     href:
       "/business/services",
 
-    description:
+    description: asRestaurant(
       "Edita precios, duración y disponibilidad.",
+      "Edita platos, precios y lo que se puede reservar.",
+    ),
   },
 
   {
-    label:
-      "Profesionales",
+    label: asRestaurant("Profesionales", "Sala"),
 
     href:
       "/business/professionals",
 
-    description:
+    description: asRestaurant(
       "Configura equipo, servicios y horarios.",
+      "Configura el equipo de sala, cocina y horarios.",
+    ),
   },
 ];
 
@@ -895,8 +900,7 @@ export default function BusinessDashboardPage() {
     >(
       () => [
         {
-          label:
-            "Citas hoy",
+          label: asRestaurant("Citas hoy", "Mesas hoy"),
 
           value:
             String(
@@ -910,8 +914,7 @@ export default function BusinessDashboardPage() {
         },
 
         {
-          label:
-            "Próximas citas",
+          label: asRestaurant("Próximas citas", "Próximos turnos"),
 
           value:
             String(
@@ -923,8 +926,7 @@ export default function BusinessDashboardPage() {
         },
 
         {
-          label:
-            "Clientes activos",
+          label: asRestaurant("Clientes activos", "Comensales"),
 
           value:
             String(
@@ -936,8 +938,7 @@ export default function BusinessDashboardPage() {
         },
 
         {
-          label:
-            "Servicios",
+          label: asRestaurant("Servicios", "Carta"),
 
           value:
             String(
@@ -981,8 +982,10 @@ export default function BusinessDashboardPage() {
           </h1>
 
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#796b62] md:text-base">
-            Resumen en tiempo real de la agenda y de los principales recursos
-            del negocio.
+            {asRestaurant(
+              "Resumen en tiempo real de la agenda y de los principales recursos del negocio.",
+              "Reservas del día, comensales y la carta, en una sola vista.",
+            )}
           </p>
 
         </div>
@@ -1008,7 +1011,7 @@ export default function BusinessDashboardPage() {
             href="/business/appointments"
             className="inline-flex w-fit items-center justify-center rounded-full bg-[#332c27] px-5 py-3 text-sm font-semibold !text-white transition hover:bg-[#211c18] hover:!text-white"
           >
-            Ver agenda
+            {asRestaurant("Ver agenda", "Ver reservas")}
           </Link>
 
         </div>
@@ -1141,7 +1144,7 @@ export default function BusinessDashboardPage() {
             <div>
 
               <h2 className="text-lg font-semibold text-[#312b27]">
-                Citas de hoy
+                {asRestaurant("Citas de hoy", "Mesas de hoy")}
               </h2>
 
               <p className="mt-1 text-sm text-[#8a7b71]">
@@ -1196,7 +1199,7 @@ export default function BusinessDashboardPage() {
             <div className="bp-empty px-6 py-14 text-center md:px-7">
 
               <div className="text-base font-semibold text-[#3b342f]">
-                No hay citas para hoy
+                {asRestaurant("No hay citas para hoy", "No hay mesas para hoy")}
               </div>
 
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#8a7b71]">
@@ -1383,7 +1386,7 @@ export default function BusinessDashboardPage() {
               <div>
 
                 <div className="text-sm font-semibold text-[#3b342f]">
-                  Clientes activos
+                  {asRestaurant("Clientes activos", "Comensales")}
                 </div>
 
                 <div className="mt-1 text-xs text-[#8a7b71]">
@@ -1406,7 +1409,7 @@ export default function BusinessDashboardPage() {
               <div>
 
                 <div className="text-sm font-semibold text-[#3b342f]">
-                  Profesionales reservables
+                  {asRestaurant("Profesionales reservables", "Equipo de sala")}
                 </div>
 
                 <div className="mt-1 text-xs text-[#8a7b71]">
@@ -1429,7 +1432,7 @@ export default function BusinessDashboardPage() {
               <div>
 
                 <div className="text-sm font-semibold text-[#3b342f]">
-                  Servicios reservables
+                  {asRestaurant("Servicios reservables", "En carta")}
                 </div>
 
                 <div className="mt-1 text-xs text-[#8a7b71]">
