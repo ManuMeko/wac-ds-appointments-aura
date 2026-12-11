@@ -65,11 +65,12 @@ function TallerPhilosophy() {
       <div className="relative mx-auto w-full max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28 xl:px-16">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2 lg:gap-16">
           <div>
+            <span className="home-philosophy-rule" aria-hidden="true" />
             <p className="text-[10px] font-semibold uppercase tracking-[0.27em] text-(--p-c8a992)">
               {business.philosophy.eyebrow}
             </p>
             <Reveal variant="fade-up">
-              <h2 className="max-w-[16ch] pt-4 font-serif text-4xl leading-[1.05] tracking-[-0.03em] text-(--p-f3ece5) sm:text-5xl lg:text-6xl">
+              <h2 className="max-w-[14ch] pt-5 font-serif text-4xl leading-[0.98] tracking-[-0.035em] text-(--p-f3ece5) sm:text-5xl lg:text-6xl">
                 {business.philosophy.title}{" "}
                 <span className="text-(--p-bda08a)">
                   {business.philosophy.highlightedTitle}
@@ -82,12 +83,8 @@ function TallerPhilosophy() {
           </p>
         </div>
 
-        <div className="relative mt-14 md:mt-20">
-          <Reveal
-            variant="draw"
-            className="pointer-events-none absolute top-[50px] right-[10%] left-[10%] z-0 hidden h-px bg-[#f97316] md:block"
-          />
-          <div className="relative z-[1] grid gap-4 md:grid-cols-3">
+        <div className="relative mt-16 md:mt-24">
+          <div className="grid gap-8 md:grid-cols-3 md:gap-10">
             {steps.map((step, index) => (
               <Reveal key={step.number} delay={index * 120}>
                 <article className="home-step">
