@@ -10,13 +10,8 @@ import { usePrefersReducedMotion } from "@/components/sequence/useFrameSequence"
 import { business } from "@/config/business";
 import type { ScrollSequenceConfig, StudioPin as StudioPinCopy } from "@/data/types";
 
-const KEY_FADE = 0.06;
-const KEY_RANGES: ReadonlyArray<readonly [number, number]> = [
-  [0, 0.25],
-  [0.25, 0.5],
-  [0.5, 0.75],
-  [0.75, 1],
-];
+const CHAPTER_HYSTERESIS = 0.012;
+const CHAPTER_FADE_MS = 280;
 
 function firstFrameSrc(sequence: ScrollSequenceConfig) {
   const base = sequence.basePath.replace(/\/$/, "");
@@ -42,25 +37,38 @@ function readTrackProgress(section: HTMLElement, holdVh: number) {
   return scrolled / scrollable;
 }
 
-function keyOpacity(progress: number, index: number, count: number) {
-  const slot = KEY_RANGES[index];
-  const start = slot?.[0] ?? index / Math.max(1, count);
-  const end = slot?.[1] ?? (index + 1) / Math.max(1, count);
-  const isFirst = index === 0;
-  const isLast = index === count - 1;
-  const fadeInFrom = isFirst ? start : start - KEY_FADE;
-  const fadeOutTo = isLast ? end : end + KEY_FADE;
+function keyIndex(progress: number, count: number, current: number) {
+  if (count <= 1) return 0;
 
-  if (progress < fadeInFrom || progress > fadeOutTo) return 0;
-  if (isFirst && progress <= start) return 1;
-  if (isLast && progress >= end) return 1;
-  if (!isFirst && progress < start + KEY_FADE) {
-    return Math.min(1, Math.max(0, (progress - fadeInFrom) / (KEY_FADE * 2)));
+  const clamped = Math.min(1, Math.max(0, progress));
+  const size = 1 / count;
+  const raw =
+    clamped >= 1 - 1e-6
+      ? count - 1
+      : Math.min(count - 1, Math.floor(clamped / size));
+
+  if (raw === current) return current;
+
+  if (raw > current) {
+    if (clamped < raw * size + CHAPTER_HYSTERESIS) return current;
+  } else if (clamped > current * size - CHAPTER_HYSTERESIS) {
+    return current;
   }
-  if (!isLast && progress > end - KEY_FADE) {
-    return Math.min(1, Math.max(0, (fadeOutTo - progress) / (KEY_FADE * 2)));
+
+  return raw;
+}
+
+function writeStudioKey(node: HTMLElement, index: number, keys: StudioPinCopy["keys"]) {
+  const key = keys[index];
+  if (!key) return;
+  const countNode = node.querySelector("[data-pin-count]");
+  const titleNode = node.querySelector("[data-pin-title]");
+  const textNode = node.querySelector("[data-pin-text]");
+  if (countNode) {
+    countNode.textContent = `${String(index + 1).padStart(2, "0")} · ${String(keys.length).padStart(2, "0")}`;
   }
-  return 1;
+  if (titleNode) titleNode.textContent = key.title;
+  if (textNode) textNode.textContent = key.text;
 }
 
 function pinStage(section: HTMLElement, stage: HTMLDivElement) {
@@ -194,6 +202,7 @@ function StudioFilm({
   const keys = pin.keys;
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const copyRef = useRef<HTMLElement>(null);
   const filmRef = useRef<ScrollSequenceHandle | null>(null);
   const [loadFrames, setLoadFrames] = useState(false);
   const holdVh = Number.isFinite(sequence.holdVh) ? (sequence.holdVh ?? 0) : 0;
@@ -240,8 +249,55 @@ function StudioFilm({
 
     let rafId = 0;
     let scheduled = false;
+    let shown = 0;
+    let pending = 0;
+    let fading = false;
+    let fadeTimer = 0;
 
-    const paint = () => {
+    function reveal(index: number) {
+      const node = copyRef.current;
+      fading = false;
+      if (!node) return;
+
+      if (index !== shown) {
+        node.style.transition = "none";
+        writeStudioKey(node, index, keys);
+        shown = index;
+        node.style.opacity = "0";
+        node.style.transform = "translateY(12px)";
+        void node.offsetWidth;
+        node.style.transition = "";
+      }
+
+      node.style.opacity = "1";
+      node.style.transform = "none";
+
+      if (pending !== shown) request(pending);
+    }
+
+    function request(next: number) {
+      pending = next;
+      const copy = copyRef.current;
+      if (!copy || next === shown || fading) return;
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        writeStudioKey(copy, next, keys);
+        shown = next;
+        copy.style.opacity = "1";
+        copy.style.transform = "none";
+        return;
+      }
+
+      fading = true;
+      copy.style.opacity = "0";
+      copy.style.transform = "translateY(12px)";
+      window.clearTimeout(fadeTimer);
+      fadeTimer = window.setTimeout(() => {
+        reveal(pending);
+      }, CHAPTER_FADE_MS);
+    }
+
+    function paint() {
       const currentSection = sectionRef.current;
       const currentStage = stageRef.current;
       if (!currentSection || !currentStage) return;
@@ -250,14 +306,9 @@ function StudioFilm({
       const progress = readTrackProgress(currentSection, holdVh);
       filmRef.current?.setProgress(progress);
 
-      const nodes = currentStage.querySelectorAll<HTMLElement>("[data-pin-key]");
-      const count = nodes.length;
-      nodes.forEach((node, index) => {
-        const shown = keyOpacity(progress, index, count);
-        node.style.opacity = shown.toFixed(3);
-        node.style.pointerEvents = shown > 0.4 ? "auto" : "none";
-      });
-    };
+      if (!copyRef.current || keys.length === 0) return;
+      request(keyIndex(progress, keys.length, shown));
+    }
 
     const onScroll = () => {
       if (scheduled) return;
@@ -275,11 +326,12 @@ function StudioFilm({
 
     return () => {
       cancelAnimationFrame(rafId);
+      window.clearTimeout(fadeTimer);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", onScroll);
     };
-  }, [holdVh]);
+  }, [holdVh, keys]);
 
   return (
     <section
@@ -305,26 +357,33 @@ function StudioFilm({
         />
         <div className="relative z-[2] mx-auto grid h-full w-full max-w-[1440px] items-end gap-8 px-5 pt-28 pb-16 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-20 lg:px-12 lg:pb-20 xl:px-16">
           <PinTitle pin={pin} />
-          <div className="relative min-h-[220px]">
-            {keys.map((key, index) => (
-              <article
-                key={key.id}
-                data-pin-key=""
-                className="absolute inset-0 flex flex-col justify-center"
-                style={{ opacity: index === 0 ? 1 : 0 }}
+          <div className="relative min-h-[240px] sm:min-h-[280px]">
+            <article
+              ref={copyRef}
+              aria-live="polite"
+              aria-atomic="true"
+              className="studio-key-copy absolute inset-0 flex flex-col justify-center"
+            >
+              <p
+                data-pin-count=""
+                className="text-[10px] font-medium uppercase tracking-[0.32em] text-(--accent)"
               >
-                <p className="text-[10px] font-medium uppercase tracking-[0.32em] text-(--accent)">
-                  {String(index + 1).padStart(2, "0")} · {keys.length.toString().padStart(2, "0")}
-                </p>
-                <h3 className="mt-4 max-w-[14ch] font-serif text-[clamp(2.2rem,4.6vw,4.2rem)] leading-[0.92] tracking-[-0.035em] text-(--ink)">
-                  {key.title}
-                </h3>
-                <span className="aura-rule mt-6" aria-hidden="true" />
-                <p className="mt-6 max-w-[34rem] text-base font-light leading-8 text-(--ink-muted) sm:text-lg">
-                  {key.text}
-                </p>
-              </article>
-            ))}
+                {`01 · ${String(keys.length).padStart(2, "0")}`}
+              </p>
+              <h3
+                data-pin-title=""
+                className="mt-4 max-w-[14ch] font-serif text-[clamp(2.2rem,4.6vw,4.2rem)] leading-[0.92] tracking-[-0.035em] text-(--ink)"
+              >
+                {keys[0]?.title}
+              </h3>
+              <span className="aura-rule mt-6" aria-hidden="true" />
+              <p
+                data-pin-text=""
+                className="mt-6 max-w-[34rem] text-base font-light leading-8 text-(--ink-muted) sm:text-lg"
+              >
+                {keys[0]?.text}
+              </p>
+            </article>
           </div>
         </div>
       </div>

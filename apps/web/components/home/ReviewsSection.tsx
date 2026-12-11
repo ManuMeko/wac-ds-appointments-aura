@@ -3,7 +3,6 @@
 import { ReviewMarquee } from "@/components/home/ReviewMarquee";
 import { Noise } from "@/components/motion/Noise";
 import { Reveal } from "@/components/motion/Reveal";
-import { StarIcon } from "@/components/ui/StarIcon";
 import { business } from "@/config/business";
 
 /* =========================================================
@@ -12,8 +11,6 @@ import { business } from "@/config/business";
 ========================================================= */
 
 export function ReviewsSection() {
-  const taller = business.theme === "taller";
-
   return (
     <section
       id="opiniones"
@@ -54,63 +51,9 @@ export function ReviewsSection() {
         {/* =====================================================
             REVIEWS GRID
         ====================================================== */}
-        {taller ? (
-          <Reveal variant="fade-up">
-            <ReviewMarquee reviews={business.reviews} />
-          </Reveal>
-        ) : (
-        <div className="mt-14 grid gap-4 lg:grid-cols-3">
-          {business.reviews.map((review, index) => (
-            <article
-              key={review.id}
-              className="group relative flex min-h-[320px] flex-col justify-between overflow-hidden rounded-[1.6rem] border border-white/10 bg-(--p-342e2a) p-7 shadow-[0_20px_60px_rgba(0,0,0,0.10)] transition-all duration-300 hover:-translate-y-1 hover:border-white/15 hover:bg-(--p-39322d) hover:shadow-[0_28px_80px_rgba(0,0,0,0.16)] sm:p-9"
-            >
-              {/* Decorative quote mark */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute right-6 top-2 font-serif text-[7rem] leading-none text-white/[0.035]"
-              >
-                “
-              </span>
-
-              <div>
-                {/* Rating */}
-                <div
-                  className="flex gap-1 text-(--p-c6a68e)"
-                  aria-label={`${review.rating} de 5 estrellas`}
-                >
-                  {Array.from({ length: review.rating }).map((_, starIndex) => (
-                    <StarIcon
-                      key={`${review.id}-star-${starIndex}`}
-                      className="h-4 w-4"
-                    />
-                  ))}
-                </div>
-
-                {/* Quote */}
-                <blockquote className="mt-8 max-w-[360px] font-serif text-[1.5rem] leading-[1.35] tracking-[-0.015em] text-(--p-eee5de)">
-                  “{review.quote}”
-                </blockquote>
-              </div>
-
-              {/* Author */}
-              <div className="mt-10 flex items-center justify-between gap-4 border-t border-white/10 pt-6">
-                <div className="flex items-center gap-3">
-                  <span className="h-px w-8 bg-(--p-9d846f)/60" />
-
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-(--p-a99a90)">
-                    {review.author}
-                  </p>
-                </div>
-
-                <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-(--p-746a64)">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              </div>
-            </article>
-          ))}
-        </div>
-        )}
+        <Reveal variant="fade-up">
+          <ReviewMarquee reviews={business.reviews} />
+        </Reveal>
       </div>
     </section>
   );
