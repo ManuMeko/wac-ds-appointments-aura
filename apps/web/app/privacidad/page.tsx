@@ -230,8 +230,9 @@ export default function PrivacyPage() {
 
                 <div className="mt-6 space-y-5 text-base leading-8 text-(--ink-muted)">
                   <p>
-                    Al reservar una cita se tratan el nombre, los apellidos, el
-                    correo electrónico, el teléfono y las notas de la reserva.
+                    {business.theme === "salvia"
+                      ? "Al pedir mesa se anotan en el navegador el nombre, el teléfono, los comensales, el turno y las notas. Esta demo no envía el formulario a un servidor."
+                      : "Al reservar una cita se tratan el nombre, los apellidos, el correo electrónico, el teléfono y las notas de la reserva."}
                   </p>
 
                   {business.bookingExtraFields.length > 0 ? (
@@ -262,9 +263,10 @@ export default function PrivacyPage() {
 
                 <div className="mt-6 space-y-5 text-base leading-8 text-(--ink-muted)">
                   <p>
-                    Los datos se utilizan para gestionar la cita y para enviar
-                    los correos de confirmación, cambio, cancelación y
-                    recordatorio.
+                    Los datos se utilizan para gestionar{" "}
+                    {business.theme === "salvia" ? "la petición de mesa" : "la cita"}{" "}
+                    y para enviar los correos de confirmación, cambio,
+                    cancelación y recordatorio.
                   </p>
 
                   <p>

@@ -137,7 +137,7 @@ export function TeamSection() {
               </article>
             );
 
-            return taller ? (
+            return taller || business.theme === "salvia" ? (
               <Reveal key={professional.id} variant="scale-in" delay={index * 80}>
                 {card}
               </Reveal>

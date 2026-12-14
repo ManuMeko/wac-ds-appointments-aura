@@ -126,11 +126,15 @@ export function SiteHeader({
     () => (overSequence ? VIDEO_TOP_CHROME : AURA_CHROME),
   );
   const onVideo = chrome.onVideo;
-  const auraOnVideo = onVideo && business.theme !== "taller";
+  const auraOnVideo = onVideo && business.theme === "aura";
   // La home lleva overflow-x: hidden, así que sticky no se ancla.
   // Cambiar fixed/sticky al cruzar el vídeo mueve el layout y el
   // snapshot rebota: el header se queda fixed en toda la secuencia.
-  const pinHeader = overSequence || onVideo || business.theme === "taller";
+  const pinHeader =
+    overSequence ||
+    onVideo ||
+    business.theme === "taller" ||
+    business.theme === "salvia";
 
   function closeMobileMenu() {
     setMobileMenuOpen(false);

@@ -13,6 +13,7 @@ import { business } from "@/config/business";
 
 export function ReviewsSection() {
   const taller = business.theme === "taller";
+  const salvia = business.theme === "salvia";
 
   return (
     <section
@@ -59,7 +60,13 @@ export function ReviewsSection() {
             <ReviewMarquee reviews={business.reviews} />
           </Reveal>
         ) : (
-        <div className="mt-14 grid gap-4 lg:grid-cols-3">
+        <div
+          className={
+            salvia
+              ? "mt-14 grid gap-4 md:grid-cols-2"
+              : "mt-14 grid gap-4 lg:grid-cols-3"
+          }
+        >
           {business.reviews.map((review, index) => (
             <article
               key={review.id}

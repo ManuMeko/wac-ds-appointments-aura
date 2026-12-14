@@ -11,7 +11,7 @@ export function HomeOpening({
 }: {
   ready: boolean;
   sequence?: ScrollSequenceConfig;
-  skin: DemoId;
+  skin: Exclude<DemoId, "salvia">;
 }) {
   const showHero = !ready || !sequence;
 

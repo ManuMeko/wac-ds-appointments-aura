@@ -1,9 +1,9 @@
 /**
  * Contrato compartido por las demos del Modelo 01.
- * Aura lo cumple hoy. El taller usará el mismo tipo.
+ * Aura, Motorline y Salvia cumplen el mismo tipo.
  */
 
-export type DemoId = "aura" | "taller";
+export type DemoId = "aura" | "taller" | "salvia";
 
 export type NavigationItem = {
   label: string;

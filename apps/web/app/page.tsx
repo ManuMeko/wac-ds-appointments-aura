@@ -5,6 +5,8 @@ import { ExperienceSection } from "@/components/home/ExperienceSection";
 import { HomeOpening } from "@/components/home/HomeOpening";
 import { PhilosophySection } from "@/components/home/PhilosophySection";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
+import { SalviaHero } from "@/components/home/SalviaHero";
+import { SalviaMenu } from "@/components/home/SalviaMenu";
 import { ServicesSection } from "@/components/home/ServicesSection";
 import { StatBand } from "@/components/home/StatBand";
 import { TeamSection } from "@/components/home/TeamSection";
@@ -45,6 +47,7 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  const salvia = business.theme === "salvia";
   const sequence = business.scrollSequence;
   const ready = scrollSequenceReady(sequence);
   const firstFrame =
@@ -53,21 +56,34 @@ export default function Home() {
       : null;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-(--canvas) text-(--inverse)">
-      {firstFrame ? (
+    <div
+      className={
+        salvia
+          ? "salvia-home min-h-screen overflow-x-hidden bg-(--canvas) text-(--inverse)"
+          : "min-h-screen overflow-x-hidden bg-(--canvas) text-(--inverse)"
+      }
+    >
+      {salvia ? (
+        <link rel="preload" as="video" href="/videos/salvia-hero.mp4" />
+      ) : firstFrame ? (
         <link rel="preload" as="image" href={firstFrame} fetchPriority="high" />
       ) : null}
-      <SiteHeader overSequence={ready} />
+      <SiteHeader overSequence={salvia || ready} />
 
       <main>
-        <HomeOpening
-          ready={ready}
-          sequence={sequence}
-          skin={business.theme}
-        />
+        {business.theme === "salvia" ? (
+          <SalviaHero />
+        ) : (
+          <HomeOpening
+            ready={ready}
+            sequence={sequence}
+            skin={business.theme}
+          />
+        )}
+        {salvia ? <SalviaMenu /> : null}
         <PhilosophySection />
-        <ServicesSection />
-        <ExperienceSection />
+        {salvia ? null : <ServicesSection />}
+        {salvia ? null : <ExperienceSection />}
         <StatBand />
         <TeamSection />
         <ReviewsSection />

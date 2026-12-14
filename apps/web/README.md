@@ -1,6 +1,6 @@
 # WAC DS · Modelo 01 · Essentials
 
-Web estática de Next.js para Cloudflare Pages. Una build publica una sola demo, Aura Studio o Motorline Taller, según `NEXT_PUBLIC_DEMO`.
+Web estática de Next.js para Cloudflare Pages. Una build publica una sola demo, Aura Studio, Motorline Taller o Salvia, según `NEXT_PUBLIC_DEMO`.
 
 No hay API, panel ni reserva en servidor. La cita se pide en `#contacto` (WhatsApp, teléfono y email).
 
@@ -22,6 +22,8 @@ npm run dev
 
 $env:NEXT_PUBLIC_DEMO="taller"
 npm run dev
+
+npm run dev:salvia
 ```
 
 ## Export estático
@@ -34,6 +36,8 @@ npm run build
 
 $env:NEXT_PUBLIC_DEMO="taller"
 npm run build
+
+npm run build:salvia
 ```
 
 La salida queda en `apps/web/out/`.

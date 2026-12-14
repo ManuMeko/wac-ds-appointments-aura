@@ -1,6 +1,7 @@
 /* apps/web/app/globals.css */
 
 @import "tailwindcss";
+@import "./salvia.css";
 
 /* =========================================================
    WAC DS · MODEL 01 · APPOINTMENTS

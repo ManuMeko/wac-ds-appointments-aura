@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 
+import { SalviaTableForm } from "@/components/home/SalviaTableForm";
 import { TiltCard } from "@/components/home/TiltCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
@@ -130,6 +131,8 @@ export function ContactSection() {
                 {/* =============================================
                     CTAs
                 ============================================== */}
+                {business.theme === "salvia" ? <SalviaTableForm /> : null}
+
                 <div className="mt-9 flex flex-col gap-3 sm:flex-row">
                   <a
                     href={whatsappHref}
