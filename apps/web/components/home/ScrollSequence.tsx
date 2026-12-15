@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 
 import {
   type FrameStatus,
+  frameIndexForProgress,
+  imageForFrame,
   loadFrameSequence,
   paintCanvasFrame,
 } from "@/components/sequence/frames";
@@ -17,12 +19,21 @@ import { ArrowIcon } from "@/components/ui/ArrowIcon";
 
 /* =========================================================
    WAC DS · MODEL 01 · APPOINTMENTS
-   Hero en bucle. El scroll solo mueve textos y un zoom leve.
+   Hero de fotogramas. El scroll avanza el lienzo.
+   Aura, si trae vídeo, mantiene el bucle.
 ========================================================= */
 
 const EMPTY_OVERLAYS: NonNullable<ScrollSequenceConfig["overlays"]> = [];
 /** Margen para no cambiar de capítulo al rozar el límite. */
 const CHAPTER_HYSTERESIS = 0.015;
+/** Por debajo de lg el plano completo pesa de más. El recorrido es el mismo. */
+const PHONE_QUERY = "(max-width: 1023px)";
+const PHONE_SAMPLE_FRAMES = 72;
+
+function strideForViewport(frameCount: number) {
+  if (!window.matchMedia(PHONE_QUERY).matches) return 1;
+  return Math.max(1, Math.round(frameCount / PHONE_SAMPLE_FRAMES));
+}
 
 export type ScrollSequenceLead = {
   eyebrow: string;
@@ -393,6 +404,13 @@ export function ScrollSequence({
     (Number.isFinite(sequence.heightVh) ? sequence.heightVh : 100) +
     Math.max(0, holdVh);
   const onVideo = Boolean(lead) || overlays.length > 0;
+  /**
+   * Taller ignora el mp4 del hero: el scroll mueve los fotogramas.
+   * El archivo sigue en el config para el acceso negocio.
+   */
+  const scrubFrames =
+    !backdrop && skin === "taller" && sequence.frameCount > 0;
+  const loopFilm = Boolean(sequence.video) && !scrubFrames;
 
   useEffect(() => {
     if (backdrop) {
@@ -449,17 +467,26 @@ export function ScrollSequence({
 
       const canvas = canvasRef.current;
       if (canvas) {
+        const progress = reducedMotion ? 0 : progressRef.current;
         paintCanvasFrame(
           canvas,
           imagesRef.current,
           statusRef.current,
-          reducedMotion ? 0 : progressRef.current,
+          progress,
           sequence.frameCount,
           neutralFill(section, Boolean(lead)),
         );
+        if (!loopFilm) {
+          const drawn = imageForFrame(
+            imagesRef.current,
+            statusRef.current,
+            frameIndexForProgress(progress, sequence.frameCount),
+          );
+          canvas.classList.toggle("is-on", Boolean(drawn));
+        }
       }
 
-      if (sequence.video && !reducedMotion) {
+      if (loopFilm && !reducedMotion) {
         const progress = progressRef.current;
         stage.style.setProperty(
           "--hero-scale",
@@ -557,7 +584,15 @@ export function ScrollSequence({
       window.removeEventListener("resize", onScroll);
       pixelRatioQuery.removeEventListener("change", onPixelRatio);
     };
-  }, [backdrop, holdVh, lead, overlays, reducedMotion, sequence.frameCount, sequence.video]);
+  }, [
+    backdrop,
+    holdVh,
+    lead,
+    loopFilm,
+    overlays,
+    reducedMotion,
+    sequence.frameCount,
+  ]);
 
   useEffect(() => {
     paintRef.current();
@@ -580,7 +615,7 @@ export function ScrollSequence({
   }, [backdrop, filmRef]);
 
   useEffect(() => {
-    if (backdrop || reducedMotion || !sequence.video) return;
+    if (backdrop || reducedMotion || !loopFilm) return;
 
     const video = videoRef.current;
     if (!video) return;
@@ -592,44 +627,68 @@ export function ScrollSequence({
     return () => {
       video.pause();
     };
-  }, [backdrop, reducedMotion, sequence.video]);
+  }, [backdrop, loopFilm, reducedMotion]);
 
   useEffect(() => {
-    if ((backdrop && !load) || (!backdrop && sequence.video)) {
+    if ((backdrop && !load) || loopFilm) {
       imagesRef.current = [];
       statusRef.current = [];
       return;
     }
 
-    const count = Math.max(
-      0,
-      Math.floor(reducedMotion ? 1 : sequence.frameCount),
-    );
-    const images = Array.from({ length: count }, () => null);
-    const statuses = Array.from(
-      { length: count },
-      () => "pending" as FrameStatus,
-    );
-    imagesRef.current = images;
-    statusRef.current = statuses;
+    let cancel = () => {};
 
-    return loadFrameSequence({
-      basePath: sequence.basePath,
-      frameCount: count,
-      fileExtension: sequence.fileExtension,
-      images,
-      statuses,
-      eagerFirst: !backdrop,
-      onUpdate: () => paintRef.current(),
-    });
+    const start = () => {
+      cancel();
+      canvasRef.current?.classList.remove("is-on");
+      const count = Math.max(
+        0,
+        Math.floor(reducedMotion ? 1 : sequence.frameCount),
+      );
+      const images = Array.from({ length: count }, () => null);
+      const statuses = Array.from(
+        { length: count },
+        () => "pending" as FrameStatus,
+      );
+      imagesRef.current = images;
+      statusRef.current = statuses;
+
+      cancel = loadFrameSequence({
+        basePath: sequence.basePath,
+        frameCount: count,
+        fileExtension: sequence.fileExtension,
+        images,
+        statuses,
+        stride: reducedMotion || backdrop ? 1 : strideForViewport(count),
+        eagerFirst: !backdrop,
+        onUpdate: () => paintRef.current(),
+      });
+    };
+
+    start();
+
+    if (reducedMotion || backdrop) {
+      return () => {
+        cancel();
+      };
+    }
+
+    const media = window.matchMedia(PHONE_QUERY);
+    const onNarrowChange = () => start();
+    media.addEventListener("change", onNarrowChange);
+
+    return () => {
+      media.removeEventListener("change", onNarrowChange);
+      cancel();
+    };
   }, [
     backdrop,
     load,
+    loopFilm,
     reducedMotion,
     sequence.basePath,
     sequence.fileExtension,
     sequence.frameCount,
-    sequence.video,
   ]);
 
   if (backdrop) {
@@ -670,7 +729,7 @@ export function ScrollSequence({
       style={reducedMotion ? undefined : { height: `${trackHeight}vh` }}
     >
       <div ref={stageRef} className={stageClass}>
-        {sequence.video ? (
+        {loopFilm ? (
           <>
             <HeroFilm
               sequence={sequence}
@@ -680,11 +739,22 @@ export function ScrollSequence({
             <div className="hero-film-shade" aria-hidden="true" />
           </>
         ) : (
-          <canvas
-            ref={canvasRef}
-            aria-hidden="true"
-            className="absolute inset-0 block h-full w-full"
-          />
+          <>
+            {/* El primer fotograma es el LCP: misma URL que el preload de la home. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={posterSrc(sequence)}
+              alt=""
+              fetchPriority="high"
+              decoding="async"
+              className="hero-film-still"
+            />
+            <canvas
+              ref={canvasRef}
+              aria-hidden="true"
+              className="hero-film-media"
+            />
+          </>
         )}
 
         {onVideo ? (

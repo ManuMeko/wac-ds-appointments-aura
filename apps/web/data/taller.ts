@@ -348,6 +348,7 @@ export const tallerConfig: DemoConfig = {
     basePath: "/images/taller/sequence",
     frameCount: 180,
     fileExtension: "webp",
+    /** Bucle del acceso negocio. La home avanza frame_XXXX.webp con el scroll. */
     video: "/videos/taller-hero.mp4",
     heightVh: 280,
     holdVh: 10,

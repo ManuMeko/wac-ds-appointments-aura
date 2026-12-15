@@ -401,7 +401,10 @@ export type ScrollSequenceConfig = {
   basePath: string;
   frameCount: number;
   fileExtension: "webp";
-  /** Bucle del hero. Si existe, el scroll no mueve el fotograma. */
+  /**
+   * Bucle. En la home de taller no pinta el hero: allí el scroll
+   * mueve los fotogramas. El acceso negocio sí lo usa.
+   */
   video?: string;
   heightVh: number;
   /** Recorrido extra, en vh, con el último fotograma quieto. */
