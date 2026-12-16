@@ -7,6 +7,13 @@ import Image from "next/image";
 
 import { MaskLines } from "@/components/motion/MaskLines";
 import { Reveal } from "@/components/motion/Reveal";
+import {
+  type FrameStatus,
+  frameIndexForProgress,
+  imageForFrame,
+  loadFrameSequence,
+  paintCanvasFrame,
+} from "@/components/sequence/frames";
 import { usePrefersReducedMotion } from "@/components/sequence/useFrameSequence";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { TradeIcon } from "@/components/ui/TradeIcon";
@@ -40,9 +47,31 @@ const AURA_SERVICE_STILLS: Record<string, { src: string; alt: string }> = {
   },
 };
 
-const WORKSHOP_FILM = "/videos/motorline-experiencia.mp4";
+/** Misma tubería que el hero: fotogramas en canvas, no el mp4. */
+const EXPERIENCE_BASE = "/images/taller/experiencia";
+const EXPERIENCE_FRAMES = 150;
+const EXPERIENCE_EXT = "webp";
+const EXPERIENCE_POSTER = `${EXPERIENCE_BASE}/frame_0001.${EXPERIENCE_EXT}`;
+const FILM_FILL = "#f4f4f5";
 const FILM_LERP = 0.08;
-const FILM_SEEK_GAP = 0.015;
+const FILM_SETTLE = 0.0008;
+const PHONE_QUERY = "(max-width: 1023px)";
+const PHONE_SAMPLE_FRAMES = 60;
+
+function phoneFrameIndexes(frameCount: number, sample: number) {
+  const count = Math.max(1, Math.min(sample, frameCount));
+  const indexes = new Set<number>();
+
+  for (let index = 0; index < count; index += 1) {
+    const slot =
+      count === 1
+        ? 0
+        : Math.round((index * (frameCount - 1)) / (count - 1));
+    indexes.add(slot);
+  }
+
+  return [...indexes];
+}
 
 function pinFilm(section: HTMLElement, stage: HTMLDivElement) {
   const rect = section.getBoundingClientRect();
@@ -161,7 +190,10 @@ export function ServicesSection() {
   const taller = business.theme === "taller";
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const imagesRef = useRef<Array<HTMLImageElement | null>>([]);
+  const statusRef = useRef<FrameStatus[]>([]);
+  const paintRef = useRef<() => void>(() => {});
   const activeRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const reduced = usePrefersReducedMotion();
@@ -204,9 +236,7 @@ export function ServicesSection() {
   useEffect(() => {
     if (!taller || reduced) return;
 
-    const videoNode = videoRef.current;
     const stageNode = stageRef.current;
-    const desktop = window.matchMedia("(min-width: 1024px)");
     const count = Math.max(1, serviceCount);
     let raf = 0;
     let cancelled = false;
@@ -216,44 +246,38 @@ export function ServicesSection() {
     const paint = () => {
       const track = trackRef.current;
       const stage = stageRef.current;
-      const video = videoRef.current;
-      if (!track || !stage || !video || !desktop.matches) return false;
+      const canvas = canvasRef.current;
+      if (!track || !stage || !canvas) return false;
 
       pinFilm(track, stage);
 
       const progress = readSectionProgress(track);
-      const rect = track.getBoundingClientRect();
-      const viewport = window.innerHeight;
-      const near =
-        rect.bottom > -viewport * 0.25 && rect.top < viewport * 1.25;
-      const duration = video.duration;
-      const durationReady = Number.isFinite(duration) && duration > 0;
-      let shown = progress;
+      const delta = progress - displayed;
 
-      if (near && durationReady) {
-        const playable = Math.max(0, duration - 0.04);
-        const target = Math.min(playable, Math.max(0, progress * playable));
-        if (video.loop) video.loop = false;
-        if (video.playbackRate !== 1) video.playbackRate = 1;
-        if (!video.paused) video.pause();
-
-        if (!primed) {
-          displayed = target;
-          primed = true;
-        } else {
-          displayed += (target - displayed) * FILM_LERP;
-        }
-
-        if (Math.abs(video.currentTime - displayed) > FILM_SEEK_GAP) {
-          video.currentTime = displayed;
-        }
-
-        shown = playable > 0 ? displayed / playable : progress;
-      } else if (!video.paused) {
-        video.pause();
+      if (!primed || Math.abs(delta) < FILM_SETTLE) {
+        displayed = progress;
+        primed = true;
+      } else {
+        displayed += delta * FILM_LERP;
       }
 
-      const clamped = Math.min(1, Math.max(0, shown));
+      paintCanvasFrame(
+        canvas,
+        imagesRef.current,
+        statusRef.current,
+        displayed,
+        EXPERIENCE_FRAMES,
+        FILM_FILL,
+      );
+
+      const drawn = imageForFrame(
+        imagesRef.current,
+        statusRef.current,
+        frameIndexForProgress(displayed, EXPERIENCE_FRAMES),
+      );
+      canvas.classList.toggle("is-on", Boolean(drawn));
+
+      const clamped = Math.min(1, Math.max(0, displayed));
       const nextIndex =
         clamped >= 1 ? count - 1 : Math.min(count - 1, Math.floor(clamped * count));
       if (activeRef.current !== nextIndex) {
@@ -261,9 +285,7 @@ export function ServicesSection() {
         setActiveIndex(nextIndex);
       }
 
-      if (!near || !durationReady) return false;
-      const playable = Math.max(0, duration - 0.04);
-      return Math.abs(progress * playable - displayed) > 0.004;
+      return Math.abs(progress - displayed) > FILM_SETTLE;
     };
 
     const loop = () => {
@@ -277,66 +299,89 @@ export function ServicesSection() {
       raf = requestAnimationFrame(loop);
     };
 
-    const unlock = () => {
-      if (cancelled || !desktop.matches) {
-        kick();
-        return;
-      }
-      const video = videoRef.current;
-      if (!video) return;
-      video.muted = true;
-      video.defaultMuted = true;
-      const pending = video.play();
-      if (pending) {
-        pending
-          .then(() => {
-            if (!cancelled) video.pause();
-            kick();
-          })
-          .catch(() => {
-            kick();
-          });
-        return;
-      }
-      kick();
-    };
+    paintRef.current = kick;
+    kick();
 
-    const arm = () => {
-      const video = videoRef.current;
-      const stage = stageRef.current;
-      if (!desktop.matches) {
-        clearStagePin(stage);
-        video?.pause();
-        return;
-      }
-      if (!video) return;
-      video.removeEventListener("loadedmetadata", unlock);
-      if (video.readyState >= 1) unlock();
-      else {
-        if (video.readyState === 0) video.load();
-        video.addEventListener("loadedmetadata", unlock);
-      }
+    const stage = stageRef.current;
+    const observer = new ResizeObserver(() => {
       kick();
-    };
+    });
+    if (stage) observer.observe(stage);
 
-    arm();
     window.addEventListener("scroll", kick, { passive: true });
     document.addEventListener("scroll", kick, { passive: true, capture: true });
     window.addEventListener("resize", kick, { passive: true });
-    desktop.addEventListener("change", arm);
+
+    let pixelRatioQuery = window.matchMedia(
+      `(resolution: ${window.devicePixelRatio || 1}dppx)`,
+    );
+    const onPixelRatio = () => {
+      pixelRatioQuery.removeEventListener("change", onPixelRatio);
+      kick();
+      pixelRatioQuery = window.matchMedia(
+        `(resolution: ${window.devicePixelRatio || 1}dppx)`,
+      );
+      pixelRatioQuery.addEventListener("change", onPixelRatio);
+    };
+    pixelRatioQuery.addEventListener("change", onPixelRatio);
 
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
-      videoNode?.removeEventListener("loadedmetadata", unlock);
+      paintRef.current = () => {};
+      observer.disconnect();
       window.removeEventListener("scroll", kick);
       document.removeEventListener("scroll", kick, true);
       window.removeEventListener("resize", kick);
-      desktop.removeEventListener("change", arm);
+      pixelRatioQuery.removeEventListener("change", onPixelRatio);
       clearStagePin(stageNode);
-      videoNode?.pause();
     };
   }, [reduced, serviceCount, taller]);
+
+  useEffect(() => {
+    if (!taller || reduced) return;
+
+    let cancel = () => {};
+    const phone = window.matchMedia(PHONE_QUERY);
+
+    const start = () => {
+      cancel();
+      const images = Array.from(
+        { length: EXPERIENCE_FRAMES },
+        () => null as HTMLImageElement | null,
+      );
+      const statuses = Array.from(
+        { length: EXPERIENCE_FRAMES },
+        () => "pending" as FrameStatus,
+      );
+      imagesRef.current = images;
+      statusRef.current = statuses;
+      canvasRef.current?.classList.remove("is-on");
+
+      const narrow = phone.matches;
+      cancel = loadFrameSequence({
+        basePath: EXPERIENCE_BASE,
+        frameCount: EXPERIENCE_FRAMES,
+        fileExtension: EXPERIENCE_EXT,
+        images,
+        statuses,
+        stride: narrow ? EXPERIENCE_FRAMES : 1,
+        priorityIndexes: narrow
+          ? phoneFrameIndexes(EXPERIENCE_FRAMES, PHONE_SAMPLE_FRAMES)
+          : [],
+        eagerFirst: true,
+        onUpdate: () => paintRef.current(),
+      });
+    };
+
+    start();
+    phone.addEventListener("change", start);
+
+    return () => {
+      phone.removeEventListener("change", start);
+      cancel();
+    };
+  }, [reduced, taller]);
 
   const introTitle = taller ? (
     business.servicesIntro.title
@@ -355,24 +400,17 @@ export function ServicesSection() {
     >
       {taller ? (
         <>
-          <div className="service-natural relative lg:hidden">
+          <div className="service-natural relative hidden">
             <div
               className="pointer-events-none absolute inset-x-0 top-0 h-screen overflow-hidden"
               aria-hidden="true"
             >
-              <video
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
                 className="service-film-media"
-                src={WORKSHOP_FILM}
-                muted
-                playsInline
-                preload="metadata"
-                tabIndex={-1}
-                onLoadedData={(event) => {
-                  const node = event.currentTarget;
-                  if (node.currentTime < 0.05 && node.duration > 0.4) {
-                    node.currentTime = Math.min(0.8, node.duration * 0.12);
-                  }
-                }}
+                src={EXPERIENCE_POSTER}
+                alt=""
+                decoding="async"
               />
               <div className="service-film-veil" />
               <div className="service-natural-fade" />
@@ -439,24 +477,28 @@ export function ServicesSection() {
 
           <div
             ref={trackRef}
-            className="service-film-track relative hidden min-h-[400vh] lg:block"
+            className="service-film-track relative min-h-[400vh]"
           >
             <div
               ref={stageRef}
-              className="service-film-stage sticky top-0 isolate h-screen w-full bg-[#f4f4f5]"
+              className="service-film-stage sticky top-0 isolate h-screen w-full overflow-hidden bg-[#f4f4f5]"
             >
-              <video
-                ref={videoRef}
+              {/* El primer fotograma va en el HTML. El canvas solo se ve cuando ya tiene píxeles. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
                 className="service-film-media"
-                src={WORKSHOP_FILM}
-                muted
-                playsInline
-                preload="auto"
-                tabIndex={-1}
+                src={EXPERIENCE_POSTER}
+                alt=""
+                decoding="async"
+              />
+              <canvas
+                ref={canvasRef}
+                className="service-film-canvas"
+                aria-hidden="true"
               />
               <div className="service-film-veil" aria-hidden="true" />
               <div className="service-stage-frame relative z-[1]">
-                <div className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] items-stretch gap-6 px-5 sm:px-8 lg:gap-10 lg:px-12 xl:gap-14 xl:px-16">
+                <div className="service-stage-grid mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] items-stretch gap-6 px-5 sm:px-8 lg:gap-10 lg:px-12 xl:gap-14 xl:px-16">
                   <div className="service-stage-copy flex min-h-0 flex-col justify-center overflow-hidden">
                     <ServiceIntro title={business.servicesIntro.title} compact />
                   </div>
@@ -534,8 +576,8 @@ export function ServicesSection() {
             </div>
           </div>
 
-          <div className="service-film-cta relative z-[2] mx-auto hidden w-full max-w-[1440px] px-5 pt-4 pb-20 sm:px-8 lg:grid lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-10 lg:px-12 lg:pt-6 lg:pb-28 xl:gap-14 xl:px-16">
-            <div />
+          <div className="service-film-cta relative z-[2] mx-auto grid w-full max-w-[1440px] px-5 pt-4 pb-20 sm:px-8 lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] lg:gap-10 lg:px-12 lg:pt-6 lg:pb-28 xl:gap-14 xl:px-16">
+            <div className="hidden lg:block" />
             <ServiceHelp whatsappHref={whatsappHref} />
           </div>
         </>

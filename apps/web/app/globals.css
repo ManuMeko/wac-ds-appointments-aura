@@ -3781,6 +3781,29 @@ button:focus-visible {
   }
 }
 
+@media (max-width: 1023px) {
+  [data-theme="taller"] .service-stage-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  [data-theme="taller"] .service-stage-lead {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  [data-theme="taller"] .service-stage-list {
+    gap: 6px;
+  }
+
+  [data-theme="taller"] .home-service-stage .home-service-meta {
+    gap: 6px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-theme="taller"] .service-natural {
     display: block !important;
@@ -4820,7 +4843,8 @@ button:focus-visible {
     transform 260ms ease;
 }
 
-[data-theme="taller"] .service-film-media {
+[data-theme="taller"] .service-film-media,
+[data-theme="taller"] .service-film-canvas {
   position: absolute;
   inset: 0;
   display: block;
@@ -4828,6 +4852,14 @@ button:focus-visible {
   height: 100%;
   object-fit: cover;
   pointer-events: none;
+}
+
+[data-theme="taller"] .service-film-canvas {
+  opacity: 0;
+}
+
+[data-theme="taller"] .service-film-canvas.is-on {
+  opacity: 1;
 }
 
 [data-theme="taller"] .service-film-veil {
