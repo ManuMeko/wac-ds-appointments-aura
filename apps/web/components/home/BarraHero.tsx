@@ -154,13 +154,13 @@ export function BarraHero() {
           <div className="barra-rise mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
               href={hero.primaryCta.href}
-              className="inline-flex h-12 items-center justify-center rounded-full bg-[#1B4336] px-7 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F7F1E6] shadow-[0_14px_36px_rgba(0,0,0,0.35)] transition duration-300 hover:bg-[#14362B]"
+              className="barra-on-dark inline-flex h-12 items-center justify-center rounded-full bg-[#1B4336] px-7 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F7F1E6] shadow-[0_14px_36px_rgba(0,0,0,0.35)] transition duration-300 hover:bg-[#14362B]"
             >
               {hero.primaryCta.label}
             </a>
             <a
               href={hero.secondaryCta.href}
-              className="inline-flex h-12 items-center justify-center rounded-full border border-[#E4C98A]/50 bg-black/20 px-7 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F7F1E6] backdrop-blur-md transition duration-300 hover:border-[#E4C98A] hover:bg-black/35"
+              className="barra-on-dark inline-flex h-12 items-center justify-center rounded-full border border-[#E4C98A]/50 bg-black/20 px-7 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F7F1E6] backdrop-blur-md transition duration-300 hover:border-[#E4C98A] hover:bg-black/35"
             >
               {hero.secondaryCta.label}
             </a>

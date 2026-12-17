@@ -396,7 +396,7 @@ export function BarraCarta({ mesa }: { mesa: number | null }) {
                 setQuery("");
                 setHidden([]);
               }}
-              className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-[#1B4336] px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F7F1E6]"
+              className="barra-on-dark mt-6 inline-flex h-11 items-center justify-center rounded-full bg-[#1B4336] px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F7F1E6]"
             >
               Ver la carta
             </button>

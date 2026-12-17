@@ -558,7 +558,9 @@
   white-space: nowrap;
 }
 
-.barra-allergen-toggle.is-on {
+.barra-allergen-toggle.is-on,
+.barra-allergen-toggle.is-on:hover,
+.barra-allergen-toggle.is-on:focus-visible {
   border-color: #1b4336;
   background: #1b4336;
   color: #f7f1e6;
@@ -634,7 +636,11 @@
 }
 
 .barra-cat.is-on,
-.barra-allergen-chip.is-on {
+.barra-cat.is-on:hover,
+.barra-cat.is-on:focus-visible,
+.barra-allergen-chip.is-on,
+.barra-allergen-chip.is-on:hover,
+.barra-allergen-chip.is-on:focus-visible {
   border-color: #1b4336;
   background: #1b4336;
   color: #f7f1e6;
@@ -751,6 +757,14 @@
   white-space: nowrap;
 }
 
+/* `a { color: inherit }` en globals.css no está en capa y pisa
+   text-[#F7F1E6]. El crema se fija aquí, también en hover y foco. */
+[data-theme="barra"] :is(a, button).barra-on-dark,
+[data-theme="barra"] :is(a, button).barra-on-dark:hover,
+[data-theme="barra"] :is(a, button).barra-on-dark:focus-visible {
+  color: #f7f1e6;
+}
+
 .barra-dock {
   position: fixed;
   right: 0;
@@ -781,12 +795,16 @@
   white-space: nowrap;
 }
 
-.barra-dock a:first-child {
+.barra-dock a:first-child,
+.barra-dock a:first-child:hover,
+.barra-dock a:first-child:focus-visible {
   background: #1b4336;
   color: #f7f1e6;
 }
 
-.barra-dock a:last-child {
+.barra-dock a:last-child,
+.barra-dock a:last-child:hover,
+.barra-dock a:last-child:focus-visible {
   background: #1a140f;
   color: #f7f1e6;
 }

@@ -83,7 +83,7 @@ export function BarraMenuDia({
           </div>
           <a
             href="/carta"
-            className="inline-flex h-11 items-center justify-center rounded-full bg-[#1B4336] px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F7F1E6] transition duration-300 hover:bg-[#14362B]"
+            className="barra-on-dark inline-flex h-11 items-center justify-center rounded-full bg-[#1B4336] px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F7F1E6] transition duration-300 hover:bg-[#14362B]"
           >
             Ver la carta
           </a>
