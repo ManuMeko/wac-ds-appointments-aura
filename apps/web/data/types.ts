@@ -37,6 +37,8 @@ export type Service = {
   category: string;
   featured: boolean;
   icon?: TradeIconName;
+  /** Foto de la tarjeta. Si falta el archivo, queda el marco de color. */
+  image?: string;
 };
 
 export type Professional = {

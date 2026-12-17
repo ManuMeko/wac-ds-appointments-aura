@@ -11,10 +11,18 @@ import { business } from "@/config/business";
 ========================================================= */
 
 export function HeroSection({ showImage }: { showImage: boolean }) {
+  const editorial =
+    business.theme === "halden" || business.theme === "grava";
+
   return (
     <section
       id="inicio"
-      className="relative isolate overflow-hidden"
+      data-header-ink={editorial ? "light" : undefined}
+      className={
+        editorial
+          ? "relative isolate overflow-hidden pt-[76px]"
+          : "relative isolate overflow-hidden"
+      }
     >
       {/* =====================================================
           BACKGROUND

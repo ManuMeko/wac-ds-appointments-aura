@@ -10,7 +10,8 @@ import type { DemoConfig, DemoId } from "@/data/types";
  * Demo activa del sitio.
  *
  * NEXT_PUBLIC_DEMO elige el contenido y el tema en el build
- * (aura | taller | salvia | barra | halden | grava). Si falta o no coincide, se usa Aura.
+ * (aura | taller | salvia | barra | halden | clinica-halden | grava).
+ * Si falta o no coincide, se usa Aura.
  * Un export estático publica una sola demo.
  */
 
@@ -38,7 +39,7 @@ function selectDemo(): DemoConfig {
     return demos.barra;
   }
 
-  if (requested === "halden") {
+  if (requested === "halden" || requested === "clinica-halden") {
     return demos.halden;
   }
 

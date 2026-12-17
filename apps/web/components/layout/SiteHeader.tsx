@@ -40,7 +40,9 @@ function readHeaderChrome(): HeaderChrome {
   const scrolled = scrolledPx > 12;
   const probe = 48;
   const selector =
-    business.theme === "taller"
+    business.theme === "taller" ||
+    business.theme === "halden" ||
+    business.theme === "grava"
       ? "[data-scroll-sequence], [data-header-ink='light']"
       : "[data-scroll-sequence]";
   const zones = document.querySelectorAll(selector);
@@ -127,6 +129,8 @@ export function SiteHeader({
   );
   const onVideo = chrome.onVideo;
   const auraOnVideo = onVideo && business.theme === "aura";
+  const editorialDark =
+    onVideo && (business.theme === "halden" || business.theme === "grava");
   // La home lleva overflow-x: hidden, así que sticky no se ancla.
   // Cambiar fixed/sticky al cruzar el vídeo mueve el layout y el
   // snapshot rebota: el header se queda fixed en toda la secuencia.
@@ -147,7 +151,9 @@ export function SiteHeader({
   return (
     <header
       className={
-        auraOnVideo
+        editorialDark
+          ? "fixed inset-x-0 top-0 z-50 border-b border-white/30 bg-(--inverse) text-white backdrop-blur-md"
+          : auraOnVideo
           ? [
               "fixed inset-x-0 top-0 z-50 text-[#fffaf6] transition-[background-color,border-color,backdrop-filter] duration-300",
               chrome.scrolled
@@ -178,7 +184,9 @@ export function SiteHeader({
         >
           <span
             className={
-              auraOnVideo
+              editorialDark
+                ? "flex h-10 w-10 items-center justify-center rounded-full border border-white/80 bg-white/15 font-serif text-lg text-white transition-transform duration-300 group-hover:scale-105"
+                : auraOnVideo
                 ? "flex h-10 w-10 items-center justify-center rounded-full border border-[#8b6d59]/50 bg-[#f8f1e9]/15 font-serif text-lg text-[#fffaf6] transition-transform duration-300 group-hover:scale-105"
                 : onVideo
                 ? "flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/10 font-serif text-lg text-white transition-transform duration-300 group-hover:scale-105"
@@ -191,7 +199,9 @@ export function SiteHeader({
           <span className="leading-none">
             <span
               className={
-                auraOnVideo
+                editorialDark
+                  ? "block font-serif text-[19px] tracking-[0.16em] text-white"
+                  : auraOnVideo
                   ? "block font-serif text-[19px] tracking-[0.16em] text-[#fffaf6]"
                   : onVideo
                   ? "block font-serif text-[19px] tracking-[0.12em] text-white"
@@ -203,7 +213,9 @@ export function SiteHeader({
 
             <span
               className={
-                auraOnVideo
+                editorialDark
+                  ? "mt-1 block text-[9px] font-medium uppercase tracking-[0.34em] text-white"
+                  : auraOnVideo
                   ? "mt-1 block text-[9px] font-medium uppercase tracking-[0.34em] text-[#f8f1e9]/80"
                   : onVideo
                   ? "mt-1 block text-[9px] font-medium uppercase text-white/75"
@@ -220,7 +232,9 @@ export function SiteHeader({
         ====================================================== */}
         <nav
           className={
-            auraOnVideo
+            editorialDark
+              ? "hidden items-center gap-8 text-[13px] font-medium text-white lg:flex"
+              : auraOnVideo
               ? "hidden items-center gap-8 text-[13px] font-medium text-[#fffaf6]/90 lg:flex"
               : onVideo
               ? "hidden items-center gap-8 text-[13px] font-medium text-white/85 lg:flex"
@@ -233,7 +247,9 @@ export function SiteHeader({
               key={item.href}
               href={item.href}
               className={
-                auraOnVideo
+                editorialDark
+                  ? "relative text-white transition-colors duration-200 hover:text-white after:absolute after:-bottom-2 after:left-0 after:h-px after:w-0 after:bg-white after:transition-all after:duration-300 hover:after:w-full"
+                  : auraOnVideo
                   ? "relative transition-colors duration-200 hover:text-[#fffaf6] after:absolute after:-bottom-2 after:left-0 after:h-px after:w-0 after:bg-[#8b6d59] after:transition-all after:duration-300 hover:after:w-full"
                   : onVideo
                   ? "relative transition-colors duration-200 hover:text-white after:absolute after:-bottom-2 after:left-0 after:h-px after:w-0 after:bg-(--accent-line) after:transition-all after:duration-300 hover:after:w-full"
@@ -251,7 +267,11 @@ export function SiteHeader({
         <div className="hidden items-center gap-3 sm:flex">
           <a
             href={ctaHref}
-            className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-(--button-bg) px-6 text-[11px] font-semibold uppercase tracking-[0.18em] !text-(--button-text) shadow-[0_8px_24px_rgba(44,38,34,0.14)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-(--p-4b3d34) hover:shadow-[0_12px_30px_rgba(44,38,34,0.20)]"
+            className={
+              editorialDark
+                ? "group inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white bg-white px-6 text-[11px] font-semibold uppercase tracking-[0.18em] !text-(--inverse) shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-white"
+                : "group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-(--button-bg) px-6 text-[11px] font-semibold uppercase tracking-[0.18em] !text-(--button-text) shadow-[0_8px_24px_rgba(44,38,34,0.14)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-(--p-4b3d34) hover:shadow-[0_12px_30px_rgba(44,38,34,0.20)]"
+            }
           >
             {business.header.bookingCta}
 
@@ -275,7 +295,9 @@ export function SiteHeader({
           aria-controls="mobile-navigation"
           onClick={() => setMobileMenuOpen((current) => !current)}
           className={
-            auraOnVideo
+            editorialDark
+              ? "flex h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-white/15 text-white transition-all duration-200 hover:bg-white/25 sm:hidden"
+              : auraOnVideo
               ? "flex h-11 w-11 items-center justify-center rounded-full border border-[#8b6d59]/45 bg-[#f8f1e9]/15 text-[#fffaf6] transition-all duration-200 hover:bg-[#f8f1e9]/25 sm:hidden"
               : onVideo
               ? "flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-white/10 text-white transition-all duration-200 hover:bg-white/20 sm:hidden"

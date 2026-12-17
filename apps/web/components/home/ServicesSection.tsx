@@ -1,10 +1,13 @@
 // apps/web/components/home/ServicesSection.tsx
 
+import Image from "next/image";
+
 import { PinAside } from "@/components/home/PinAside";
 import { Reveal } from "@/components/motion/Reveal";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
 import { TradeIcon } from "@/components/ui/TradeIcon";
 import { business } from "@/config/business";
+import { publicAssetExists } from "@/lib/publicAsset";
 
 /* =========================================================
    WAC DS · MODEL 01 · APPOINTMENTS
@@ -13,6 +16,7 @@ import { business } from "@/config/business";
 
 export function ServicesSection() {
   const taller = business.theme === "taller";
+  const photoCards = business.theme === "halden" || business.theme === "grava";
   const whatsappHref = `https://wa.me/${business.contact.whatsappNumber}`;
 
   const intro = (
@@ -32,6 +36,82 @@ export function ServicesSection() {
       </p>
     </>
   );
+
+  if (photoCards) {
+    return (
+      <section id="servicios" className="bg-(--canvas)">
+        <div className="mx-auto w-full max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28 xl:px-16">
+          <div className="max-w-[640px]">{intro}</div>
+
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {business.services.map((service) => {
+              const image = service.image;
+              const showImage = publicAssetExists(image);
+
+              return (
+                <article
+                  key={service.id}
+                  className="flex flex-col overflow-hidden rounded-[1.6rem] border border-(--heading)/10 bg-(--surface) shadow-[0_18px_50px_rgba(20,24,28,0.06)]"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden bg-(--photo)">
+                    {showImage ? (
+                      <Image
+                        src={image}
+                        alt={`${service.name}, ${business.brand.name}`}
+                        fill
+                        sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 100vw"
+                        className="object-cover"
+                      />
+                    ) : null}
+
+                    <span className="absolute left-4 top-4 rounded-full bg-(--inverse) px-3 py-1 text-[11px] font-semibold tracking-[0.16em] text-white">
+                      {service.number}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-1 flex-col p-6">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <h3 className="font-serif text-2xl text-(--ink)">
+                        {service.name}
+                      </h3>
+                      {service.featured ? (
+                        <span className="rounded-full border border-(--accent-line)/20 bg-(--accent-line)/[0.06] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-(--accent-strong)">
+                          {business.servicesIntro.featuredLabel}
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <p className="mt-3 text-sm leading-6 text-(--ink-muted)">
+                      {service.description}
+                    </p>
+
+                    <div className="mt-auto flex items-center justify-between gap-4 pt-6">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-(--accent)">
+                        {service.category}
+                      </p>
+                      <span className="text-sm text-(--ink-muted)">
+                        {service.duration}
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <a
+            href={business.servicesIntro.cta.href}
+            className="group mt-10 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-(--ink) transition-colors duration-300 hover:text-(--accent)"
+          >
+            {business.servicesIntro.cta.label}
+            <span className="transition-transform duration-300 group-hover:translate-x-1">
+              <ArrowIcon />
+            </span>
+          </a>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section id="servicios" className="bg-(--canvas)">

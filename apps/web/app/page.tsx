@@ -88,7 +88,11 @@ export default function Home() {
       ) : firstFrame ? (
         <link rel="preload" as="image" href={firstFrame} fetchPriority="high" />
       ) : null}
-      <SiteHeader overSequence={salvia || ready} />
+      <SiteHeader
+        overSequence={
+          salvia || ready || business.theme === "halden" || business.theme === "grava"
+        }
+      />
 
       <main>
         {business.theme === "salvia" ? (
