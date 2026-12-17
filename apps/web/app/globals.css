@@ -1,6 +1,8 @@
 /* apps/web/app/globals.css */
 
 @import "tailwindcss";
+@import "./halden.css";
+@import "./grava.css";
 
 /* =========================================================
    WAC DS · MODEL 01 · APPOINTMENTS

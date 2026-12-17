@@ -26,7 +26,9 @@ function subscribeHeaderChrome(onChange: () => void) {
   if (
     business.theme !== "taller" &&
     business.theme !== "aura" &&
-    business.theme !== "salvia"
+    business.theme !== "salvia" &&
+    business.theme !== "halden" &&
+    business.theme !== "grava"
   ) {
     return () => {};
   }
@@ -75,7 +77,14 @@ function readAuraChrome(): HeaderChrome {
 
 function readHeaderChrome(): HeaderChrome {
   if (business.theme === "aura") return readAuraChrome();
-  if (business.theme !== "taller" && business.theme !== "salvia") return AURA_REST;
+  if (
+    business.theme !== "taller" &&
+    business.theme !== "salvia" &&
+    business.theme !== "halden" &&
+    business.theme !== "grava"
+  ) {
+    return AURA_REST;
+  }
 
   const scrolledPx = Math.max(
     window.scrollY,
@@ -96,6 +105,16 @@ function readHeaderChrome(): HeaderChrome {
     }
   }
 
+  if (!onVideo && !scrolled) {
+    chromeCache = AURA_REST;
+    return AURA_REST;
+  }
+
+  if (onVideo && !scrolled) {
+    chromeCache = VIDEO_TOP_CHROME;
+    return VIDEO_TOP_CHROME;
+  }
+
   if (chromeCache.onVideo === onVideo && chromeCache.scrolled === scrolled) {
     return chromeCache;
   }
@@ -106,7 +125,11 @@ function readHeaderChrome(): HeaderChrome {
 
 function getHeaderChromeServerSnapshot(overSequence: boolean): HeaderChrome {
   if (business.theme === "taller") return VIDEO_TOP_CHROME;
-  if (business.theme === "salvia") {
+  if (
+    business.theme === "salvia" ||
+    business.theme === "halden" ||
+    business.theme === "grava"
+  ) {
     return overSequence ? VIDEO_TOP_CHROME : AURA_REST;
   }
   if (overSequence) return AURA_VIDEO;
@@ -169,6 +192,12 @@ function businessAccessClass(aura: boolean, onVideo: boolean, mobile = false) {
     if (salvia) {
       return `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#4A5D46] bg-[#F7F4EE] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1C1B18] transition-colors duration-200 hover:bg-[#EFEAE0] ${focus} focus-visible:outline-[#4A5D46]`;
     }
+    if (business.theme === "halden") {
+      return `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#0F6E78] bg-[#F3F6F7] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1C2B33] transition-colors duration-200 hover:bg-[#E4EEF0] ${focus} focus-visible:outline-[#0F6E78]`;
+    }
+    if (business.theme === "grava") {
+      return `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#1E3A8A] bg-[#F6F3EE] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#141414] transition-colors duration-200 hover:bg-[#E7E1D8] ${focus} focus-visible:outline-[#1E3A8A]`;
+    }
     return `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#f97316] bg-[#1c1917] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#fff7ed] transition-colors duration-200 hover:bg-[#292524] ${focus} focus-visible:outline-[#f97316]`;
   }
 
@@ -189,6 +218,14 @@ function businessAccessClass(aura: boolean, onVideo: boolean, mobile = false) {
 
   if (salvia) {
     return `${base} border-[#4A5D46]/35 bg-[#F7F4EE]/85 text-[#1C1B18] hover:bg-[#EFEAE0] ${focus} focus-visible:outline-[#4A5D46]`;
+  }
+
+  if (business.theme === "halden") {
+    return `${base} border-[#0F6E78]/40 bg-[#F3F6F7]/85 text-[#1C2B33] hover:bg-[#E4EEF0] ${focus} focus-visible:outline-[#0F6E78]`;
+  }
+
+  if (business.theme === "grava") {
+    return `${base} border-[#1E3A8A]/35 bg-[#F6F3EE]/85 text-[#141414] hover:bg-[#E7E1D8] ${focus} focus-visible:outline-[#1E3A8A]`;
   }
 
   if (onVideo) {

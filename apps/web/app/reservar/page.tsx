@@ -397,6 +397,11 @@ function formatMoney(
   }
 }
 
+function publicMoney(value: number, currency: string): string | null {
+  if (!Number.isFinite(value) || value <= 0) return null;
+  return formatMoney(value, currency);
+}
+
 function formatTime(
   value: string
 ): string {
@@ -2434,10 +2439,11 @@ function AppointmentBookingPage() {
       kind: "service",
       stepIndex: 0,
       text: selectedService.name,
-      price: formatMoney(
-        Number(selectedService.price),
-        selectedService.currency
-      ),
+      price:
+        publicMoney(
+          Number(selectedService.price),
+          selectedService.currency
+        ) ?? "",
     });
   }
 
@@ -2525,8 +2531,9 @@ function AppointmentBookingPage() {
         <p className="mt-3 font-serif text-2xl text-(--heading)">{selectedService.name}</p>
         <p className="mt-2 text-sm text-(--ink-muted)">
           {selectedService.durationMinutes} {copy.minutes}
-          {" · "}
-          {formatMoney(Number(selectedService.price), selectedService.currency)}
+          {publicMoney(Number(selectedService.price), selectedService.currency)
+            ? ` · ${publicMoney(Number(selectedService.price), selectedService.currency)}`
+            : ""}
         </p>
         {selectedProfessional ? (
           <p className="mt-4 text-sm font-medium text-(--heading)">
@@ -2786,12 +2793,11 @@ function AppointmentBookingPage() {
                             <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-(--ink-muted)">
                               {service.durationMinutes} {copy.minuteShort}
                             </span>
+                            {publicMoney(Number(service.price), service.currency) ? (
                             <strong className="font-serif text-3xl font-normal text-(--ink)">
-                              {formatMoney(
-                                Number(service.price),
-                                service.currency
-                              )}
+                              {publicMoney(Number(service.price), service.currency)}
                             </strong>
+                            ) : null}
                           </div>
                         ) : (
                         <div className="mt-6 flex flex-wrap gap-2">
@@ -2802,14 +2808,11 @@ function AppointmentBookingPage() {
                             {copy.minuteShort}
                           </span>
 
+                          {publicMoney(Number(service.price), service.currency) ? (
                           <span className="rounded-full bg-(--heading) px-3 py-1.5 text-xs font-semibold text-white">
-                            {formatMoney(
-                              Number(
-                                service.price
-                              ),
-                              service.currency
-                            )}
+                            {publicMoney(Number(service.price), service.currency)}
                           </span>
+                          ) : null}
                         </div>
                         )}
                       </button>
@@ -3717,12 +3720,14 @@ function AppointmentBookingPage() {
                             </p>
                           </div>
                         </div>
+                        {publicMoney(Number(selectedService.price), selectedService.currency) ? (
                         <div className="booking-summary-price-block">
                           <p className="booking-summary-price">
-                            {formatMoney(Number(selectedService.price), selectedService.currency)}
+                            {publicMoney(Number(selectedService.price), selectedService.currency)}
                           </p>
                           <p className="booking-summary-note">Precio orientativo</p>
                         </div>
+                        ) : null}
                         <ul className="booking-summary-guarantees">
                           {[
                             "Presupuesto antes de reparar",
@@ -3804,20 +3809,23 @@ function AppointmentBookingPage() {
                         </p>
                       </div>
 
+                      {publicMoney(
+                        Number(selectedService.price),
+                        selectedService.currency
+                      ) ? (
                       <div>
                         <p className="text-xs text-(--p-8b7c72)">
                           {copy.summaryPrice}
                         </p>
 
                         <p className="mt-1 font-serif text-xl text-(--p-342d28)">
-                          {formatMoney(
-                            Number(
-                              selectedService.price
-                            ),
+                          {publicMoney(
+                            Number(selectedService.price),
                             selectedService.currency
                           )}
                         </p>
                       </div>
+                      ) : null}
                     </div>
                     </div>
                     )}

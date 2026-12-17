@@ -108,6 +108,40 @@ services:
       retries: 12
       start_period: 20s
 
+  web-halden:
+    image: wac-ds-web:halden
+    build:
+      context: ../apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_DEMO: halden
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN}
+        NEXT_PUBLIC_SITE_URL: https://${HALDEN_DOMAIN}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  web-grava:
+    image: wac-ds-web:grava
+    build:
+      context: ../apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_DEMO: grava
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN}
+        NEXT_PUBLIC_SITE_URL: https://${GRAVA_DOMAIN}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
   caddy:
     image: caddy:2
     restart: unless-stopped
@@ -115,6 +149,8 @@ services:
       AURA_DOMAIN: ${AURA_DOMAIN}
       TALLER_DOMAIN: ${TALLER_DOMAIN}
       SALVIA_DOMAIN: ${SALVIA_DOMAIN}
+      HALDEN_DOMAIN: ${HALDEN_DOMAIN}
+      GRAVA_DOMAIN: ${GRAVA_DOMAIN}
       API_DOMAIN: ${API_DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL}
     ports:
@@ -132,6 +168,10 @@ services:
       web-taller:
         condition: service_healthy
       web-salvia:
+        condition: service_healthy
+      web-halden:
+        condition: service_healthy
+      web-grava:
         condition: service_healthy
 
 volumes:

@@ -47,12 +47,15 @@ const AURA_SERVICE_STILLS: Record<string, { src: string; alt: string }> = {
   },
 };
 
-/** Misma tubería que el hero: fotogramas en canvas, no el mp4. */
-const EXPERIENCE_BASE = "/images/taller/experiencia";
-const EXPERIENCE_FRAMES = 150;
-const EXPERIENCE_EXT = "webp";
-const EXPERIENCE_POSTER = `${EXPERIENCE_BASE}/frame_0001.${EXPERIENCE_EXT}`;
-const FILM_FILL = "#f4f4f5";
+/** Motorline declara la ruta en serviceFilm. El resto de demos no entra aquí. */
+const serviceFilm = business.theme === "taller" ? business.serviceFilm : undefined;
+const EXPERIENCE_BASE = serviceFilm?.basePath ?? "";
+const EXPERIENCE_FRAMES = serviceFilm?.frameCount ?? 0;
+const EXPERIENCE_EXT = serviceFilm?.fileExtension ?? "webp";
+const EXPERIENCE_POSTER = serviceFilm
+  ? `${EXPERIENCE_BASE}/frame_0001.${EXPERIENCE_EXT}`
+  : "";
+const FILM_FILL = serviceFilm?.fill ?? "#f4f4f5";
 const FILM_LERP = 0.08;
 const FILM_SETTLE = 0.0008;
 const PHONE_QUERY = "(max-width: 1023px)";
@@ -459,7 +462,9 @@ export function ServicesSection() {
                         </div>
                         <div className="home-service-meta">
                           <span className="home-duration">{meta.duration}</span>
+                          {meta.price ? (
                           <strong className="home-price">{meta.price}</strong>
+                          ) : null}
                           <span className="home-service-arrow" aria-hidden="true">
                             <ArrowIcon />
                           </span>
@@ -558,7 +563,9 @@ export function ServicesSection() {
                           </div>
                           <div className="home-service-meta">
                             <span className="home-duration">{meta.duration}</span>
+                            {meta.price ? (
                             <strong className="home-price">{meta.price}</strong>
+                            ) : null}
                             <a
                               className="home-service-book home-service-arrow"
                               href={bookingHref}
@@ -612,9 +619,11 @@ export function ServicesSection() {
                         ) : null}
                         <div className="aura-service-veil">
                           <span className="aura-rule" aria-hidden="true" />
+                          {meta.price ? (
                           <strong className="mt-4 font-serif text-3xl font-medium tracking-[-0.03em]">
                             {meta.price}
                           </strong>
+                          ) : null}
                           <span className="mt-1 text-[11px] font-medium uppercase tracking-[0.22em]">
                             {meta.duration}
                           </span>

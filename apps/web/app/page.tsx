@@ -6,6 +6,7 @@ import { AuraAtmosphere } from "@/components/home/AuraAtmosphere";
 import { AuraOpening } from "@/components/home/AuraOpening";
 import { ContactSection } from "@/components/home/ContactSection";
 import { ExperienceSection } from "@/components/home/ExperienceSection";
+import { GallerySection } from "@/components/home/GallerySection";
 import { HeroSection } from "@/components/home/HeroSection";
 import { LiveSlots } from "@/components/home/LiveSlots";
 import { OwnerControlSection } from "@/components/home/OwnerControlSection";
@@ -24,6 +25,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { business } from "@/config/business";
+import { publicAssetExists } from "@/lib/publicAsset";
 import { scrollSequenceReady } from "@/lib/scrollFrames";
 
 export const metadata: Metadata = {
@@ -83,7 +85,9 @@ export default function Home() {
 
   const aura = business.theme === "aura";
   const sequence = business.scrollSequence;
-  const framesReady = aura ? scrollSequenceReady(sequence) : Boolean(sequence);
+  const framesReady = scrollSequenceReady(sequence);
+  const showHeroImage = publicAssetExists(business.assets.hero);
+  const experienceReady = scrollSequenceReady(business.experienceSequence);
   const studioFramesReady = aura
     ? scrollSequenceReady(business.studioPin?.sequence)
     : false;
@@ -100,23 +104,36 @@ export default function Home() {
       {firstFrame ? (
         <link rel="preload" as="image" href={firstFrame} fetchPriority="high" />
       ) : null}
-      <SiteHeader overSequence={aura && framesReady} />
+      <SiteHeader
+        overSequence={
+          (aura || business.theme === "halden" || business.theme === "grava") &&
+          framesReady
+        }
+      />
 
       <main>
         {aura ? (
-          <AuraOpening ready={framesReady} sequence={sequence} />
-        ) : sequence ? (
+          <AuraOpening
+            ready={framesReady}
+            sequence={sequence}
+            showImage={showHeroImage}
+          />
+        ) : framesReady && sequence ? (
           <ScrollSequence sequence={sequence} />
         ) : (
-          <HeroSection />
+          <HeroSection showImage={showHeroImage} />
         )}
         <PhilosophySection />
         {aura ? <StudioPin framesReady={studioFramesReady} /> : null}
         <ServicesSection />
         <LiveSlots />
+        {experienceReady && business.experienceSequence ? (
+          <ScrollSequence sequence={business.experienceSequence} />
+        ) : null}
         <ExperienceSection />
         <StatBand />
         <TeamSection />
+        <GallerySection />
         <ReviewsSection />
         <OwnerControlSection />
         <ContactSection />

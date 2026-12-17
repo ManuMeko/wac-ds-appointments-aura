@@ -1,7 +1,7 @@
 // apps/web/app/layout.tsx
 
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Fraunces, Geist, Manrope, Outfit } from "next/font/google";
+import { Cormorant_Garamond, Fraunces, Geist, Instrument_Sans, Literata, Manrope, Outfit, Source_Sans_3, Syne } from "next/font/google";
 
 import { business } from "@/config/business";
 import { getSiteUrl } from "@/lib/site";
@@ -71,6 +71,35 @@ const fraunces = Fraunces({
 
 const manrope = Manrope({
   variable: "--font-salvia-sans",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600"],
+});
+
+const haldenSans = Source_Sans_3({
+  variable: "--font-halden-sans",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600"],
+});
+
+const haldenSerif = Literata({
+  variable: "--font-halden-serif",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500"],
+  style: ["italic"],
+});
+
+const gravaDisplay = Syne({
+  variable: "--font-grava-display",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["500", "600", "700"],
+});
+
+const gravaSans = Instrument_Sans({
+  variable: "--font-grava-sans",
   subsets: ["latin"],
   display: "swap",
   weight: ["400", "500", "600"],
@@ -237,7 +266,11 @@ export const metadata: Metadata = {
             ? "/icons/taller.svg"
             : business.theme === "salvia"
               ? "/icons/salvia.svg"
-              : "/icons/aura.svg",
+              : business.theme === "halden"
+                ? "/icons/halden.svg"
+                : business.theme === "grava"
+                  ? "/icons/grava.svg"
+                  : "/icons/aura.svg",
         type: "image/svg+xml",
       },
     ],
@@ -295,7 +328,15 @@ export default function RootLayout({
     <html
       lang={business.seo.language}
       data-theme={business.theme}
-      className={`${geistSans.variable} ${cormorant.variable} ${outfit.variable} ${fraunces.variable} ${manrope.variable}`}
+      className={[
+        `${geistSans.variable} ${cormorant.variable} ${outfit.variable} ${fraunces.variable} ${manrope.variable}`,
+        business.theme === "halden" ? haldenSans.variable : "",
+        business.theme === "halden" ? haldenSerif.variable : "",
+        business.theme === "grava" ? gravaDisplay.variable : "",
+        business.theme === "grava" ? gravaSans.variable : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">

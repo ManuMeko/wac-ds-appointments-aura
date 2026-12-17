@@ -25,7 +25,9 @@ export function Reveal({
     if (
       business.theme !== "taller" &&
       business.theme !== "aura" &&
-      business.theme !== "salvia"
+      business.theme !== "salvia" &&
+      business.theme !== "halden" &&
+      business.theme !== "grava"
     ) {
       return;
     }
@@ -63,7 +65,14 @@ export function Reveal({
     );
   }
 
-  if (business.theme !== "taller" && business.theme !== "salvia") return children;
+  if (
+    business.theme !== "taller" &&
+    business.theme !== "salvia" &&
+    business.theme !== "halden" &&
+    business.theme !== "grava"
+  ) {
+    return children;
+  }
 
   return (
     <div

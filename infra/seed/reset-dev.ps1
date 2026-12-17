@@ -1,6 +1,6 @@
-# Development reset for aura-studio and motorline-taller.
+# Development reset for aura-studio, motorline-taller, clinica-halden and grava.
 # Asks for RESET, dumps the database, deletes demo customers,
-# appointments and reminders, then applies the two seeds.
+# appointments and reminders, then applies the four seeds.
 # Does not create users or passwords. Does not run by itself.
 # Launch from the repository root:
 #   powershell -NoProfile -File .\infra\seed\reset-dev.ps1
@@ -13,10 +13,10 @@ $database = "wac_ds_appointments"
 $dbUser = "wacds"
 
 Write-Host ""
-Write-Host "Reset de desarrollo de aura-studio y motorline-taller."
+Write-Host "Reset de desarrollo de aura-studio, motorline-taller, clinica-halden y grava."
 Write-Host "1. pg_dump en infra/seed/backups/"
-Write-Host "2. Borra clientes, citas y recordatorios de esos dos negocios."
-Write-Host "3. Aplica 01-aura-studio.sql y 02-motorline-taller.sql."
+Write-Host "2. Borra clientes, citas y recordatorios de esos cuatro negocios."
+Write-Host "3. Aplica 01-aura-studio.sql, 02-motorline-taller.sql, 03-clinica-halden.sql y 04-grava.sql."
 Write-Host "No toca usuarios ni contrasenas."
 Write-Host "Los enlaces de gestion de esas citas desaparecen con la cita."
 Write-Host ""
@@ -68,17 +68,17 @@ DELETE FROM appointment_reminders AS ar
 USING appointments AS a, businesses AS b
 WHERE ar.appointment_id = a.id
   AND a.business_id = b.id
-  AND b.slug IN ('aura-studio', 'motorline-taller');
+  AND b.slug IN ('aura-studio', 'motorline-taller', 'clinica-halden', 'grava');
 
 DELETE FROM appointments AS a
 USING businesses AS b
 WHERE a.business_id = b.id
-  AND b.slug IN ('aura-studio', 'motorline-taller');
+  AND b.slug IN ('aura-studio', 'motorline-taller', 'clinica-halden', 'grava');
 
 DELETE FROM customers AS c
 USING businesses AS b
 WHERE c.business_id = b.id
-  AND b.slug IN ('aura-studio', 'motorline-taller');
+  AND b.slug IN ('aura-studio', 'motorline-taller', 'clinica-halden', 'grava');
 COMMIT;
 "@
 
@@ -88,7 +88,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-foreach ($name in @("01-aura-studio.sql", "02-motorline-taller.sql")) {
+foreach ($name in @("01-aura-studio.sql", "02-motorline-taller.sql", "03-clinica-halden.sql", "04-grava.sql")) {
     $local = Join-Path $PSScriptRoot $name
     $remote = "/tmp/$name"
     docker cp $local "${container}:${remote}"

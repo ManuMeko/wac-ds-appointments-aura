@@ -315,6 +315,13 @@ export const tallerConfig: DemoConfig = {
     },
   },
 
+  serviceFilm: {
+    basePath: "/images/taller/experiencia",
+    frameCount: 150,
+    fileExtension: "webp",
+    fill: "#f4f4f5",
+  },
+
   assets: {
     hero: "/images/taller/hero-motorline.svg",
     experience: "/images/taller/elevador.webp",

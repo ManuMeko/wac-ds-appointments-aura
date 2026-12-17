@@ -1,4 +1,6 @@
 import { auraConfig } from "@/data/aura";
+import { gravaConfig } from "@/data/grava";
+import { haldenConfig } from "@/data/halden";
 import { salviaConfig } from "@/data/salvia";
 import { tallerConfig } from "@/data/taller";
 import type { DemoConfig, DemoId } from "@/data/types";
@@ -6,7 +8,8 @@ import type { DemoConfig, DemoId } from "@/data/types";
 /**
  * Configuración activa del sitio.
  *
- * NEXT_PUBLIC_DEMO elige el contenido y el tema (aura | taller | salvia).
+ * NEXT_PUBLIC_DEMO elige el contenido y el tema
+ * (aura | taller | salvia | halden | grava).
  * Cada demo declara su slug. NEXT_PUBLIC_BUSINESS_SLUG, si existe,
  * sustituye solo ese slug al hablar con el API.
  *
@@ -18,6 +21,8 @@ const demos: Record<DemoId, DemoConfig | null> = {
   aura: auraConfig,
   taller: tallerConfig,
   salvia: salviaConfig,
+  halden: haldenConfig,
+  grava: gravaConfig,
 };
 
 function selectDemo(): DemoConfig {
@@ -29,6 +34,14 @@ function selectDemo(): DemoConfig {
 
   if (requested === "salvia" && demos.salvia) {
     return demos.salvia;
+  }
+
+  if (requested === "halden" && demos.halden) {
+    return demos.halden;
+  }
+
+  if (requested === "grava" && demos.grava) {
+    return demos.grava;
   }
 
   return demos.aura ?? auraConfig;

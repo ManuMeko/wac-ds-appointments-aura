@@ -294,7 +294,7 @@ export function useHomeAvailability(): HomeAvailability | null {
 }
 
 export function formatPublicPrice(price: number, currency: string): string | null {
-  if (!Number.isFinite(price)) return null;
+  if (!Number.isFinite(price) || price <= 0) return null;
 
   try {
     return new Intl.NumberFormat("es-ES", {

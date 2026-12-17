@@ -19,9 +19,11 @@ function firstFrameSrc(sequence: ScrollSequenceConfig) {
 export function AuraOpening({
   ready,
   sequence,
+  showImage,
 }: {
   ready: boolean;
   sequence?: ScrollSequenceConfig;
+  showImage: boolean;
 }) {
   const reduced = usePrefersReducedMotion();
   const [failed, setFailed] = useState(false);
@@ -45,7 +47,7 @@ export function AuraOpening({
   }, [ready, reduced, sequence]);
 
   if (!ready || !sequence || reduced || failed) {
-    return <HeroSection />;
+    return <HeroSection showImage={showImage} />;
   }
 
   return <ScrollSequence sequence={sequence} skin="aura" />;

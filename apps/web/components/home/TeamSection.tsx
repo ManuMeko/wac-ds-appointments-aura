@@ -5,6 +5,7 @@ import Image from "next/image";
 import { TeamPortrait } from "@/components/home/TeamPortrait";
 import { Reveal } from "@/components/motion/Reveal";
 import { business } from "@/config/business";
+import { publicAssetExists } from "@/lib/publicAsset";
 
 /* =========================================================
    WAC DS · MODEL 01 · APPOINTMENTS
@@ -67,7 +68,7 @@ export function TeamSection() {
                 <div className="relative aspect-[4/5] overflow-hidden bg-(--p-d8c6b7)">
                   {taller ? (
                     <TeamPortrait src={imageSrc ?? ""} alt={alt} initials={professional.initials} />
-                  ) : imageSrc ? (
+                  ) : imageSrc && publicAssetExists(imageSrc) ? (
                     <Image
                       src={imageSrc}
                       alt={alt}

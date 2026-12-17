@@ -3,7 +3,7 @@
  * Aura, Motorline y Salvia cumplen el mismo tipo.
  */
 
-export type DemoId = "aura" | "taller" | "salvia";
+export type DemoId = "aura" | "taller" | "salvia" | "halden" | "grava";
 
 export type NavigationItem = {
   label: string;
@@ -102,6 +102,22 @@ export type SocialLink = {
 export type LegalLink = {
   label: string;
   href: string;
+};
+
+export type GalleryShot = {
+  src: string;
+  alt: string;
+};
+
+/**
+ * Película de fotogramas de la sección de servicios.
+ * Motorline la declara con la misma ruta que tenía fija el componente.
+ */
+export type ServiceFilmConfig = {
+  basePath: string;
+  frameCount: number;
+  fileExtension: "webp";
+  fill: string;
 };
 
 export type SeoConfig = {
@@ -449,6 +465,10 @@ export type DemoConfig = {
     secondaryCta: { label: string; href: string };
   };
   scrollSequence?: ScrollSequenceConfig;
+  /** Fotogramas de Experiencia. Si falta el primero, la home mantiene el still. */
+  experienceSequence?: ScrollSequenceConfig;
+  /** Lienzo de servicios. Solo lo lee Motorline. */
+  serviceFilm?: ServiceFilmConfig;
   stats: readonly Stat[];
   /** Franja de cifras entre experiencia y equipo. Si no se define, no se monta. */
   proofStats?: readonly Stat[];
@@ -515,6 +535,7 @@ export type DemoConfig = {
   };
   socialLinks: readonly SocialLink[];
   legalLinks: readonly LegalLink[];
+  gallery?: readonly GalleryShot[];
   ownerPanel: OwnerPanelCopy;
   /** Bloque editorial con el titular quieto. Si no se define, no se monta. */
   studioPin?: StudioPin;

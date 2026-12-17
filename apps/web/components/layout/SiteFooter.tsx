@@ -410,7 +410,11 @@ function BusinessAccessLink() {
       ? "biz-access-taller"
       : business.theme === "salvia"
         ? "biz-access-salvia"
-        : "biz-access-aura";
+        : business.theme === "halden"
+          ? "biz-access-halden"
+          : business.theme === "grava"
+            ? "biz-access-grava"
+            : "biz-access-aura";
 
   return (
     <a href="/business/login" className={`biz-access ${variant}`}>
