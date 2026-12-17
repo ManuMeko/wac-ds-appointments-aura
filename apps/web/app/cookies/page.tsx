@@ -98,7 +98,7 @@ const cookieCategories = [
   },
 ];
 
-const technicalStorage = [
+const appointmentStorage = [
   {
     name: "wacds_access_token",
     provider: "localStorage · propio",
@@ -124,6 +124,8 @@ const technicalStorage = [
     duration: "Hasta cerrar la pestaña",
   },
 ];
+
+const technicalStorage = business.theme === "barra" ? [] : appointmentStorage;
 
 export default function CookiesPage() {
   return (
@@ -320,14 +322,13 @@ export default function CookiesPage() {
 
                 <div className="mt-6 space-y-5 text-base leading-8 text-(--ink-muted)">
                   <p>
-                    Este sitio no usa cookies de analítica ni de publicidad. El
-                    almacenamiento de esta tabla es técnico y estrictamente
-                    necesario: mantiene la sesión del panel y permite gestionar
-                    la cita reservada. Por eso no se muestra un banner de
-                    consentimiento.
+                    {business.theme === "barra"
+                      ? "Este sitio no usa cookies de analítica ni de publicidad, ni escribe datos en el navegador. El número de mesa viaja solo en el enlace de la carta. Por eso no se muestra un banner de consentimiento."
+                      : "Este sitio no usa cookies de analítica ni de publicidad. El almacenamiento de esta tabla es técnico y estrictamente necesario: mantiene la sesión del panel y permite gestionar la cita reservada. Por eso no se muestra un banner de consentimiento."}
                   </p>
                 </div>
 
+                {technicalStorage.length > 0 ? (
                 <div className="mt-8 overflow-hidden rounded-[1.4rem] border border-(--heading)/10">
                   <div className="grid grid-cols-1 gap-0 bg-(--section-warm) sm:grid-cols-4">
                     <CookieTableHeader label="Cookie / tecnología" />
@@ -348,6 +349,7 @@ export default function CookiesPage() {
                     </div>
                   ))}
                 </div>
+                ) : null}
 
                 <div className="mt-6 rounded-[1.2rem] border border-(--p-9b775e)/15 bg-(--notice-bg)/60 p-5">
                   <p className="text-sm leading-6 text-(--p-66584f)">

@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 
 import { ContactSection } from "@/components/home/ContactSection";
 import { ExperienceSection } from "@/components/home/ExperienceSection";
+import { GallerySection } from "@/components/home/GallerySection";
 import { HomeOpening } from "@/components/home/HomeOpening";
 import { PhilosophySection } from "@/components/home/PhilosophySection";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
+import { BarraHero } from "@/components/home/BarraHero";
+import { BarraHoy } from "@/components/home/BarraHoy";
+import { BarraMenuDia } from "@/components/home/BarraMenuDia";
 import { SalviaHero } from "@/components/home/SalviaHero";
 import { SalviaMenu } from "@/components/home/SalviaMenu";
 import { ServicesSection } from "@/components/home/ServicesSection";
@@ -13,6 +17,7 @@ import { TeamSection } from "@/components/home/TeamSection";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { business } from "@/config/business";
+import { publicAssetExists } from "@/lib/publicAsset";
 import { scrollSequenceReady } from "@/lib/scrollFrames";
 
 export const metadata: Metadata = {
@@ -47,6 +52,21 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  if (business.theme === "barra") {
+    return (
+      <div className="barra-home min-h-screen overflow-x-hidden bg-(--canvas) text-(--inverse)">
+        <SiteHeader overSequence />
+        <main>
+          <BarraHero />
+          <BarraMenuDia />
+          <BarraHoy />
+          <TeamSection />
+        </main>
+        <SiteFooter />
+      </div>
+    );
+  }
+
   const salvia = business.theme === "salvia";
   const sequence = business.scrollSequence;
   const ready = scrollSequenceReady(sequence);
@@ -78,6 +98,7 @@ export default function Home() {
             ready={ready}
             sequence={sequence}
             skin={business.theme}
+            showImage={publicAssetExists(business.assets.hero)}
           />
         )}
         {salvia ? <SalviaMenu /> : null}
@@ -86,6 +107,7 @@ export default function Home() {
         {salvia ? null : <ExperienceSection />}
         <StatBand />
         <TeamSection />
+        <GallerySection />
         <ReviewsSection />
         <ContactSection />
       </main>

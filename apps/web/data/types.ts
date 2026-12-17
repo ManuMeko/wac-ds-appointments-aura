@@ -1,9 +1,9 @@
 /**
  * Contrato compartido por las demos del Modelo 01.
- * Aura, Motorline y Salvia cumplen el mismo tipo.
+ * Aura, Motorline, Salvia y Bar La Esquina cumplen el mismo tipo.
  */
 
-export type DemoId = "aura" | "taller" | "salvia";
+export type DemoId = "aura" | "taller" | "salvia" | "barra" | "halden" | "grava";
 
 export type NavigationItem = {
   label: string;
@@ -86,6 +86,11 @@ export type SocialLink = {
 export type LegalLink = {
   label: string;
   href: string;
+};
+
+export type GalleryShot = {
+  src: string;
+  alt: string;
 };
 
 export type SeoConfig = {
@@ -476,6 +481,8 @@ export type DemoConfig = {
   };
   socialLinks: readonly SocialLink[];
   legalLinks: readonly LegalLink[];
+  /** Fotos del espacio. Si faltan los archivos, la sección enseña el marco de color. */
+  gallery?: readonly GalleryShot[];
   footer: {
     copyright: string;
     credit: string;

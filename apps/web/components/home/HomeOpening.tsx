@@ -8,14 +8,21 @@ export function HomeOpening({
   ready,
   sequence,
   skin,
+  showImage,
 }: {
   ready: boolean;
   sequence?: ScrollSequenceConfig;
-  skin: Exclude<DemoId, "salvia">;
+  skin: Exclude<DemoId, "salvia" | "barra">;
+  showImage: boolean;
 }) {
   const showHero = !ready || !sequence;
 
-  if (showHero) return <HeroSection />;
+  if (showHero) return <HeroSection showImage={showImage} />;
 
-  return <ScrollSequence sequence={sequence} skin={skin} />;
+  return (
+    <ScrollSequence
+      sequence={sequence}
+      skin={skin === "aura" ? "aura" : "taller"}
+    />
+  );
 }

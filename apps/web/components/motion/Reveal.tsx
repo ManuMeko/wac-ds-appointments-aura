@@ -43,7 +43,14 @@ export function Reveal({
     return () => observer.disconnect();
   }, []);
 
-  if (business.theme !== "taller" && business.theme !== "salvia") return children;
+  if (
+    business.theme !== "taller" &&
+    business.theme !== "salvia" &&
+    business.theme !== "halden" &&
+    business.theme !== "grava"
+  ) {
+    return children;
+  }
 
   return (
     <div

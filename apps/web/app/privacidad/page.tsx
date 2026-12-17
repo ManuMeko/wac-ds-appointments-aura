@@ -232,7 +232,9 @@ export default function PrivacyPage() {
                   <p>
                     {business.theme === "salvia"
                       ? "Al pedir mesa se anotan en el navegador el nombre, el teléfono, los comensales, el turno y las notas. Esta demo no envía el formulario a un servidor."
-                      : "Al reservar una cita se tratan el nombre, los apellidos, el correo electrónico, el teléfono y las notas de la reserva."}
+                      : business.theme === "barra"
+                        ? "Esta carta no recoge pedidos ni reservas. Si escribes por WhatsApp para llamar al camarero o pedir la cuenta, el mensaje incluye el número de mesa y lo recibe el teléfono del bar. Esta demo no guarda ese mensaje en un servidor."
+                        : "Al reservar una cita se tratan el nombre, los apellidos, el correo electrónico, el teléfono y las notas de la reserva."}
                   </p>
 
                   {business.bookingExtraFields.length > 0 ? (
@@ -264,9 +266,14 @@ export default function PrivacyPage() {
                 <div className="mt-6 space-y-5 text-base leading-8 text-(--ink-muted)">
                   <p>
                     Los datos se utilizan para gestionar{" "}
-                    {business.theme === "salvia" ? "la petición de mesa" : "la cita"}{" "}
-                    y para enviar los correos de confirmación, cambio,
-                    cancelación y recordatorio.
+                    {business.theme === "salvia"
+                      ? "la petición de mesa"
+                      : business.theme === "barra"
+                        ? "la carta digital y el aviso al camarero por WhatsApp"
+                        : "la cita"}{" "}
+                    {business.theme === "barra"
+                      ? "cuando la persona escribe desde su teléfono."
+                      : "y para enviar los correos de confirmación, cambio, cancelación y recordatorio."}
                   </p>
 
                   <p>
@@ -306,7 +313,9 @@ export default function PrivacyPage() {
                 />
 
                 <p className="mt-6 text-base leading-8 text-(--ink-muted)">
-                  Los datos de la reserva se conservan durante {business.legal.retention}. Si una norma exige un plazo mayor, se aplica ese plazo.
+                  {business.theme === "barra"
+                    ? "Esta demo no almacena pedidos ni reservas. Los mensajes de WhatsApp quedan en el teléfono del bar, fuera de este sitio."
+                    : `Los datos de la reserva se conservan durante ${business.legal.retention}. Si una norma exige un plazo mayor, se aplica ese plazo.`}
                 </p>
               </section>
 
@@ -328,7 +337,9 @@ export default function PrivacyPage() {
                   </p>
 
                   <p>
-                    El envío de los correos de la cita lo realiza {business.legal.emailProvider}. Si ese proveedor trata los datos fuera del Espacio Económico Europeo, la transferencia internacional se ampara en garantías adecuadas.
+                    {business.theme === "barra"
+                      ? "Esta demo no envía correos de reserva. Si se escribe por WhatsApp, el mensaje lo gestiona el propio servicio de mensajería, fuera de este sitio."
+                      : `El envío de los correos de la cita lo realiza ${business.legal.emailProvider}. Si ese proveedor trata los datos fuera del Espacio Económico Europeo, la transferencia internacional se ampara en garantías adecuadas.`}
                   </p>
 
                   <p>

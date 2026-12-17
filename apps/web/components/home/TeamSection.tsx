@@ -5,6 +5,7 @@ import Image from "next/image";
 import { TeamPortrait } from "@/components/home/TeamPortrait";
 import { Reveal } from "@/components/motion/Reveal";
 import { business } from "@/config/business";
+import { publicAssetExists } from "@/lib/publicAsset";
 
 /* =========================================================
    WAC DS · MODEL 01 · APPOINTMENTS
@@ -13,6 +14,7 @@ import { business } from "@/config/business";
 
 export function TeamSection() {
   const taller = business.theme === "taller";
+  const barra = business.theme === "barra";
 
   return (
     <section id="equipo" className="bg-(--canvas)">
@@ -65,9 +67,18 @@ export function TeamSection() {
                     VISUAL
                 ================================================== */}
                 <div className="relative aspect-[4/5] overflow-hidden bg-(--p-d8c6b7)">
-                  {taller ? (
-                    <TeamPortrait src={imageSrc ?? ""} alt={alt} initials={professional.initials} />
-                  ) : imageSrc ? (
+                  {barra || taller ? (
+                    <TeamPortrait
+                      src={imageSrc ?? ""}
+                      alt={alt}
+                      initials={professional.initials}
+                      sizes={
+                        barra
+                          ? "(min-width: 768px) 33vw, 100vw"
+                          : "(min-width: 768px) 33vw, 82vw"
+                      }
+                    />
+                  ) : imageSrc && publicAssetExists(imageSrc) ? (
                     <Image
                       src={imageSrc}
                       alt={alt}

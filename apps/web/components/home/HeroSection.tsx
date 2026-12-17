@@ -10,7 +10,7 @@ import { business } from "@/config/business";
    Aura Studio · Hero Section
 ========================================================= */
 
-export function HeroSection() {
+export function HeroSection({ showImage }: { showImage: boolean }) {
   return (
     <section
       id="inicio"
@@ -101,6 +101,7 @@ export function HeroSection() {
         ====================================================== */}
         <div className="hidden items-center px-8 py-12 lg:flex xl:px-10">
           <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] border border-white/30 bg-(--p-bda693) shadow-[0_40px_100px_rgba(52,43,36,0.18)]">
+            {showImage ? (
             <Image
               src={business.assets.hero}
               alt={business.imageAlts.hero}
@@ -111,6 +112,7 @@ export function HeroSection() {
               sizes="(min-width: 1280px) 620px, (min-width: 1024px) 48vw, 100vw"
               className="object-cover object-center"
             />
+            ) : null}
 
             {/* Suavizado para integrar imagen y overlays */}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-(--p-34271f)/28 via-transparent to-white/[0.03]" />
@@ -160,6 +162,7 @@ export function HeroSection() {
         ====================================================== */}
         <div className="px-5 pb-16 sm:px-8 lg:hidden">
           <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] border border-white/30 bg-(--p-bda693) shadow-[0_24px_70px_rgba(52,43,36,0.16)]">
+            {showImage ? (
             <Image
               src={business.assets.hero}
               alt={business.imageAlts.hero}
@@ -170,6 +173,7 @@ export function HeroSection() {
               sizes="(max-width: 1023px) 100vw"
               className="object-cover object-center"
             />
+            ) : null}
 
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-(--p-34271f)/38 via-transparent to-transparent" />
 

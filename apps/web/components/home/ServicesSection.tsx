@@ -88,9 +88,11 @@ export function ServicesSection() {
                         {service.duration}
                       </span>
 
+                      {service.price ? (
                       <strong className="font-serif text-xl font-normal text-(--p-302925)">
                         {service.price}
                       </strong>
+                      ) : null}
                     </div>
                   </article>
                 );
@@ -126,7 +128,9 @@ export function ServicesSection() {
 
                     <div className="home-service-meta">
                       <span className="home-duration">{service.duration}</span>
+                      {service.price ? (
                       <strong className="home-price">{service.price}</strong>
+                      ) : null}
                       <span className="home-service-arrow" aria-hidden="true">
                         <ArrowIcon />
                       </span>

@@ -134,7 +134,11 @@ export function SiteHeader({
     overSequence ||
     onVideo ||
     business.theme === "taller" ||
-    business.theme === "salvia";
+    business.theme === "salvia" ||
+    business.theme === "barra";
+  const homeHref = business.theme === "barra" ? "/#inicio" : "#inicio";
+  const ctaHref =
+    business.theme === "barra" ? business.hero.primaryCta.href : CONTACT_HREF;
 
   function closeMobileMenu() {
     setMobileMenuOpen(false);
@@ -167,7 +171,7 @@ export function SiteHeader({
             BRAND
         ====================================================== */}
         <a
-          href="#inicio"
+          href={homeHref}
           aria-label={`${business.brand.name} - Inicio`}
           className="group flex shrink-0 items-center gap-3"
           onClick={closeMobileMenu}
@@ -246,7 +250,7 @@ export function SiteHeader({
         ====================================================== */}
         <div className="hidden items-center gap-3 sm:flex">
           <a
-            href={CONTACT_HREF}
+            href={ctaHref}
             className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-(--button-bg) px-6 text-[11px] font-semibold uppercase tracking-[0.18em] !text-(--button-text) shadow-[0_8px_24px_rgba(44,38,34,0.14)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-(--p-4b3d34) hover:shadow-[0_12px_30px_rgba(44,38,34,0.20)]"
           >
             {business.header.bookingCta}
@@ -314,7 +318,7 @@ export function SiteHeader({
           </nav>
 
           <a
-            href={CONTACT_HREF}
+            href={ctaHref}
             onClick={closeMobileMenu}
             className="group mt-6 inline-flex h-14 w-full items-center justify-center gap-3 rounded-full bg-(--button-bg) px-7 text-[11px] font-semibold uppercase tracking-[0.18em] !text-(--button-text) shadow-[0_10px_28px_rgba(44,38,34,0.14)] transition-all duration-300 hover:bg-(--p-4b3d34)"
           >

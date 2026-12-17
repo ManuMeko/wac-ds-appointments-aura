@@ -7,10 +7,12 @@ export function TeamPortrait({
   src,
   alt,
   initials,
+  sizes = "(min-width: 768px) 33vw, 82vw",
 }: {
   src: string;
   alt: string;
   initials: string;
+  sizes?: string;
 }) {
   const [failed, setFailed] = useState(!src);
 
@@ -28,7 +30,8 @@ export function TeamPortrait({
       alt={alt}
       fill
       quality={85}
-      sizes="(min-width: 768px) 33vw, 82vw"
+      sizes={sizes}
+      loading="lazy"
       className="object-cover object-center transition-transform duration-[600ms] ease-out group-hover:scale-105"
       onError={() => setFailed(true)}
     />

@@ -1,7 +1,7 @@
 // apps/web/app/layout.tsx
 
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Fraunces, Geist, Manrope } from "next/font/google";
+import { Cormorant_Garamond, Fraunces, Geist, Instrument_Sans, Literata, Manrope, Newsreader, Outfit, Source_Sans_3, Syne } from "next/font/google";
 
 import { business } from "@/config/business";
 
@@ -65,12 +65,65 @@ const manrope = Manrope({
   weight: ["400", "500", "600"],
 });
 
+/**
+ * Serif de taberna y sans de barra. Solo se aplican en Bar La Esquina.
+ */
+const newsreader = Newsreader({
+  variable: "--font-barra-serif",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+const outfit = Outfit({
+  variable: "--font-barra-sans",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+});
+
+const haldenSans = Source_Sans_3({
+  variable: "--font-halden-sans",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600"],
+});
+
+const haldenSerif = Literata({
+  variable: "--font-halden-serif",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500"],
+  style: ["italic"],
+});
+
+const gravaDisplay = Syne({
+  variable: "--font-grava-display",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["500", "600", "700"],
+});
+
+const gravaSans = Instrument_Sans({
+  variable: "--font-grava-sans",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600"],
+});
+
 const demoIcon =
   business.theme === "taller"
     ? "/icons/taller.svg"
     : business.theme === "salvia"
       ? "/icons/salvia.svg"
-      : "/icons/aura.svg";
+      : business.theme === "barra"
+        ? "/icons/barra.svg"
+        : business.theme === "halden"
+          ? "/icons/halden.svg"
+          : business.theme === "grava"
+            ? "/icons/grava.svg"
+            : "/icons/aura.svg";
 
 /* =========================================================
    SITE URL
@@ -294,6 +347,12 @@ export default function RootLayout({
         cormorant.variable,
         business.theme === "salvia" ? fraunces.variable : "",
         business.theme === "salvia" ? manrope.variable : "",
+        business.theme === "barra" ? newsreader.variable : "",
+        business.theme === "barra" ? outfit.variable : "",
+        business.theme === "halden" ? haldenSans.variable : "",
+        business.theme === "halden" ? haldenSerif.variable : "",
+        business.theme === "grava" ? gravaDisplay.variable : "",
+        business.theme === "grava" ? gravaSans.variable : "",
       ]
         .filter(Boolean)
         .join(" ")}

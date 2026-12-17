@@ -12,6 +12,8 @@ import { business } from "@/config/business";
 export function SiteFooter() {
   if (business.theme === "taller") return <TallerFooter />;
 
+  const homeHref = business.theme === "barra" ? "/#inicio" : "#inicio";
+
   return (
     <footer data-header-ink="light" className="bg-(--p-201c19) text-white">
       <Noise id="noise-footer" />
@@ -19,7 +21,7 @@ export function SiteFooter() {
         <div className="flex flex-col justify-between gap-12 border-b border-white/10 pb-10 lg:flex-row lg:items-end">
           <div className="max-w-[430px]">
             <a
-              href="#inicio"
+              href={homeHref}
               aria-label={`${business.brand.name} - Inicio`}
               className="group inline-flex items-center gap-3"
             >

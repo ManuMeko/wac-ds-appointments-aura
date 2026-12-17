@@ -7,6 +7,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { CheckIcon } from "@/components/ui/CheckIcon";
 import { TradeIcon } from "@/components/ui/TradeIcon";
 import { business } from "@/config/business";
+import { publicAssetExists } from "@/lib/publicAsset";
 
 /* =========================================================
    WAC DS · MODEL 01 · APPOINTMENTS
@@ -36,6 +37,7 @@ export function ExperienceSection() {
             </Reveal>
           ) : (
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-white/25 bg-(--p-bda693) shadow-[0_30px_80px_rgba(72,56,45,0.14)] sm:aspect-[4/3] lg:aspect-[4/5] xl:aspect-[5/6]">
+            {publicAssetExists(business.assets.experience) ? (
             <Image
               src={business.assets.experience}
               alt={business.imageAlts.experience}
@@ -45,6 +47,7 @@ export function ExperienceSection() {
               sizes="(min-width: 1280px) 560px, (min-width: 1024px) 45vw, 100vw"
               className="object-cover object-center"
             />
+            ) : null}
 
             {/* Tratamiento visual suave */}
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-(--p-32261f)/35 via-transparent to-white/[0.03]" />
