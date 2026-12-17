@@ -258,6 +258,7 @@ export const gravaConfig: DemoConfig = {
     {
       id: "corte",
       number: "01",
+      image: "/images/grava/servicios/01.webp",
       name: "Corte",
       description: "Forma, seco y el espejo de frente. Sin un ritual de más.",
       duration: "45 min",
@@ -269,6 +270,7 @@ export const gravaConfig: DemoConfig = {
     {
       id: "corte-peinado",
       number: "02",
+      image: "/images/grava/servicios/02.webp",
       name: "Corte y peinado",
       description: "El corte y el peinado de salida, listos para la calle.",
       duration: "60 min",
@@ -280,6 +282,7 @@ export const gravaConfig: DemoConfig = {
     {
       id: "color",
       number: "03",
+      image: "/images/grava/servicios/03.webp",
       name: "Color",
       description: "Un color entero. El tiempo de pose va dentro de la cita.",
       duration: "120 min",
@@ -291,6 +294,7 @@ export const gravaConfig: DemoConfig = {
     {
       id: "mechas",
       number: "04",
+      image: "/images/grava/servicios/04.webp",
       name: "Mechas",
       description: "Mechas y el tono de base. Se dice el resultado antes de sentarse.",
       duration: "150 min",
@@ -302,6 +306,7 @@ export const gravaConfig: DemoConfig = {
     {
       id: "tratamiento",
       number: "05",
+      image: "/images/grava/servicios/05.webp",
       name: "Tratamiento",
       description: "Una pasada de tratamiento, sin convertirla en otra cita.",
       duration: "40 min",
@@ -313,6 +318,7 @@ export const gravaConfig: DemoConfig = {
     {
       id: "recogido",
       number: "06",
+      image: "/images/grava/servicios/06.webp",
       name: "Recogido",
       description: "Un recogido para un día concreto. Se prueba de frente al espejo.",
       duration: "75 min",

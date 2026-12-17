@@ -220,8 +220,16 @@ function businessAccessClass(aura: boolean, onVideo: boolean, mobile = false) {
     return `${base} border-[#4A5D46]/35 bg-[#F7F4EE]/85 text-[#1C1B18] hover:bg-[#EFEAE0] ${focus} focus-visible:outline-[#4A5D46]`;
   }
 
+  if (business.theme === "halden" && onVideo) {
+    return `${base} border-[#F3F6F7]/45 bg-[#14323A]/90 text-[#F3F6F7] hover:border-[#F3F6F7]/70 hover:bg-[#14323A] ${focus} focus-visible:outline-[#F3F6F7]`;
+  }
+
   if (business.theme === "halden") {
     return `${base} border-[#0F6E78]/40 bg-[#F3F6F7]/85 text-[#1C2B33] hover:bg-[#E4EEF0] ${focus} focus-visible:outline-[#0F6E78]`;
+  }
+
+  if (business.theme === "grava" && onVideo) {
+    return `${base} border-[#F6F3EE]/45 bg-[#141414]/90 text-[#F6F3EE] hover:border-[#F6F3EE]/70 hover:bg-[#141414] ${focus} focus-visible:outline-[#F6F3EE]`;
   }
 
   if (business.theme === "grava") {
@@ -276,7 +284,9 @@ export function SiteHeader({
   return (
     <>
     <header
-      className={
+      data-header-surface={onVideo ? "film" : "paper"}
+      data-header-scrolled={chrome.scrolled ? "true" : "false"}
+      className={`site-header ${
         aura
           ? auraOnVideo
             ? [
@@ -293,8 +303,8 @@ export function SiteHeader({
                 ? "border-b border-white/15 bg-black/45 backdrop-blur-md"
                 : "border-b border-transparent bg-transparent",
             ].join(" ")
-          : "fixed inset-x-0 top-0 z-50 border-b border-(--p-2d2824)/10 bg-(--canvas)/90 backdrop-blur-xl"
-      }
+            : "fixed inset-x-0 top-0 z-50 border-b border-(--p-2d2824)/10 bg-(--canvas)/90 backdrop-blur-xl"
+      }`}
     >
       <div className="mx-auto flex h-[76px] w-full max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12 xl:px-16">
         {/* =====================================================
@@ -303,29 +313,29 @@ export function SiteHeader({
         <a
           href="#inicio"
           aria-label={`${business.brand.name} - Inicio`}
-          className="group flex shrink-0 items-center gap-3"
+          className="group relative z-[2] flex shrink-0 items-center gap-3"
           onClick={closeMobileMenu}
         >
           <span
             className={
               auraOnVideo
-                ? "flex h-10 w-10 items-center justify-center rounded-full border border-[#8b6d59]/50 bg-[#f8f1e9]/15 font-serif text-lg text-[#fffaf6] transition-transform duration-300 group-hover:scale-105"
+                ? "header-brand-mark flex h-10 w-10 items-center justify-center rounded-full border border-[#8b6d59]/50 bg-[#f8f1e9]/15 font-serif text-lg text-[#fffaf6] transition-transform duration-300 group-hover:scale-105"
                 : onVideo
-                ? "flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/10 font-serif text-lg text-white transition-transform duration-300 group-hover:scale-105"
-                : "flex h-10 w-10 items-center justify-center rounded-full border border-(--p-7c6654)/30 bg-(--p-eee5db) font-serif text-lg text-(--p-665143) transition-transform duration-300 group-hover:scale-105"
+                ? "header-brand-mark flex h-10 w-10 items-center justify-center rounded-full border border-white/35 bg-white/10 font-serif text-lg text-white transition-transform duration-300 group-hover:scale-105"
+                : "header-brand-mark flex h-10 w-10 items-center justify-center rounded-full border border-(--p-7c6654)/30 bg-(--p-eee5db) font-serif text-lg text-(--p-665143) transition-transform duration-300 group-hover:scale-105"
             }
           >
             {business.brand.monogram}
           </span>
 
-          <span className="leading-none">
+          <span className="header-brand-lockup leading-none">
             <span
               className={
                 auraOnVideo
-                  ? "block font-serif text-[19px] tracking-[0.18em] text-[#fffaf6]"
+                  ? "header-brand-mark block font-serif text-[19px] tracking-[0.18em] text-[#fffaf6]"
                   : onVideo
-                  ? "block font-serif text-[19px] tracking-[0.12em] text-white"
-                  : "block font-serif text-[19px] tracking-[0.16em] text-(--p-2b2521)"
+                  ? "header-brand-mark block font-serif text-[19px] tracking-[0.12em] text-white"
+                  : "header-brand-mark block whitespace-nowrap font-serif text-[19px] tracking-[0.16em] text-(--p-2b2521)"
               }
             >
               {business.brand.shortName.toUpperCase()}
@@ -334,10 +344,10 @@ export function SiteHeader({
             <span
               className={
                 auraOnVideo
-                  ? "mt-1 block text-[9px] font-medium uppercase tracking-[0.34em] text-[#f8f1e9]/80"
+                  ? "header-brand-mark mt-1 block text-[9px] font-medium uppercase tracking-[0.34em] text-[#f8f1e9]/80"
                   : onVideo
-                  ? "mt-1 block text-[9px] font-medium uppercase text-white/75"
-                  : "mt-1 block text-[9px] font-medium uppercase tracking-[0.34em] text-(--p-8a7565)"
+                  ? "header-brand-mark mt-1 block text-[9px] font-medium uppercase text-white/75"
+                  : "header-brand-mark mt-1 block text-[9px] font-medium uppercase tracking-[0.34em] text-(--p-8a7565)"
               }
             >
               {business.brandSuffix}

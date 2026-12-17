@@ -259,6 +259,7 @@ export const haldenConfig: DemoConfig = {
     {
       id: "primera-visita",
       number: "01",
+      image: "/images/halden/servicios/01.webp",
       name: "Primera visita",
       description: "Motivo, exploración y un plan dicho en claro, sin lista de más.",
       duration: "40 min",
@@ -270,6 +271,7 @@ export const haldenConfig: DemoConfig = {
     {
       id: "higiene",
       number: "02",
+      image: "/images/halden/servicios/02.webp",
       name: "Higiene",
       description: "Limpieza y una indicación de qué vigilar hasta la siguiente visita.",
       duration: "45 min",
@@ -281,6 +283,7 @@ export const haldenConfig: DemoConfig = {
     {
       id: "empaste",
       number: "03",
+      image: "/images/halden/servicios/03.webp",
       name: "Empaste",
       description: "Una caries, un empaste. Se dice qué pieza y cuánto dura antes de empezar.",
       duration: "50 min",
@@ -292,6 +295,7 @@ export const haldenConfig: DemoConfig = {
     {
       id: "urgencia",
       number: "04",
+      image: "/images/halden/servicios/04.webp",
       name: "Urgencia",
       description: "Dolor o un golpe. Se mira la pieza y se decide el siguiente paso.",
       duration: "30 min",
@@ -303,6 +307,7 @@ export const haldenConfig: DemoConfig = {
     {
       id: "blanqueamiento",
       number: "05",
+      image: "/images/halden/servicios/05.webp",
       name: "Blanqueamiento en clínica",
       description: "Una sesión en gabinete, con el tono de partida y el de salida a la vista.",
       duration: "75 min",
@@ -314,6 +319,7 @@ export const haldenConfig: DemoConfig = {
     {
       id: "endodoncia",
       number: "06",
+      image: "/images/halden/servicios/06.webp",
       name: "Endodoncia, una sesión",
       description: "Una sesión de conductos. Si hace falta otra, se dice al terminar.",
       duration: "90 min",

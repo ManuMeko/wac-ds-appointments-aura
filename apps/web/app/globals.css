@@ -5078,6 +5078,7 @@ button:focus-visible {
 }
 
 .aura-service-photo {
+  object-fit: cover;
   transform: scale(1.001);
   transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -5609,6 +5610,30 @@ button:focus-visible {
 @media (min-width: 1024px) {
   .hero-copy {
     padding: 6.25rem 4rem 7.75rem;
+  }
+
+  /* La pastilla de capítulos no puede salir por la izquierda al entrar ni al fijar el plano. */
+  [data-theme="halden"] .hero-copy,
+  [data-theme="grava"] .hero-copy {
+    padding-left: max(4.5rem, env(safe-area-inset-left, 0px));
+    padding-right: max(4rem, env(safe-area-inset-right, 0px));
+  }
+
+  [data-theme="halden"] .hero-copy-slot,
+  [data-theme="grava"] .hero-copy-slot {
+    width: min(34rem, 100%);
+    max-width: min(34rem, 100%);
+    margin-left: 0;
+  }
+
+  [data-theme="halden"] .hero-chapter-card,
+  [data-theme="grava"] .hero-chapter-card {
+    max-width: 100%;
+  }
+
+  [data-theme="halden"] .hero-line,
+  [data-theme="grava"] .hero-line {
+    padding-left: 0.14em;
   }
 }
 

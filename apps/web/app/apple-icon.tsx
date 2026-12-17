@@ -7,7 +7,7 @@ export default function AppleIcon() {
   const demo = process.env.NEXT_PUBLIC_DEMO?.trim();
   const taller = demo === "taller";
   const salvia = demo === "salvia";
-  const halden = demo === "halden";
+  const halden = demo === "halden" || demo === "clinica-halden";
   const grava = demo === "grava";
 
   return new ImageResponse(

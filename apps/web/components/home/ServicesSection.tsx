@@ -603,7 +603,9 @@ export function ServicesSection() {
                 const bookingHref = service.bookingSlug
                   ? `/reservar?servicio=${encodeURIComponent(service.bookingSlug)}`
                   : "/reservar";
-                const still = AURA_SERVICE_STILLS[service.id];
+                const still = service.image
+                  ? { src: service.image, alt: service.name }
+                  : AURA_SERVICE_STILLS[service.id];
                 return (
                   <Reveal key={service.id} delay={index * 80}>
                     <a href={bookingHref} className="aura-service group">

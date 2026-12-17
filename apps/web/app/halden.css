@@ -379,3 +379,35 @@ a.biz-access-halden:hover {
   border-color: #0F6E78;
   color: #ffffff;
 }
+
+[data-theme="halden"] .aura-service-media {
+  background: #d5e2e4;
+}
+
+[data-theme="halden"] .site-header {
+  z-index: 80;
+}
+
+[data-theme="halden"] .site-header[data-header-surface="film"][data-header-scrolled="true"] {
+  background-color: rgba(20, 50, 58, 0.92);
+  border-bottom-color: rgba(243, 246, 247, 0.16);
+}
+
+[data-theme="halden"] .site-header[data-header-surface="film"] .header-brand-mark {
+  color: #f3f6f7;
+  -webkit-text-fill-color: #f3f6f7;
+}
+
+[data-theme="halden"] a.header-business[data-on-video="true"] {
+  color: #f3f6f7;
+  -webkit-text-fill-color: #f3f6f7;
+  background-color: rgba(20, 50, 58, 0.92);
+  border-color: rgba(243, 246, 247, 0.45);
+}
+
+[data-theme="halden"] a.header-business[data-on-video="true"]:hover {
+  color: #f3f6f7;
+  -webkit-text-fill-color: #f3f6f7;
+  background-color: #14323a;
+  border-color: rgba(243, 246, 247, 0.72);
+}

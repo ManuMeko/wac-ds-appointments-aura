@@ -9,7 +9,7 @@ import type { DemoConfig, DemoId } from "@/data/types";
  * Configuración activa del sitio.
  *
  * NEXT_PUBLIC_DEMO elige el contenido y el tema
- * (aura | taller | salvia | halden | grava).
+ * (aura | taller | salvia | halden | clinica-halden | grava).
  * Cada demo declara su slug. NEXT_PUBLIC_BUSINESS_SLUG, si existe,
  * sustituye solo ese slug al hablar con el API.
  *
@@ -36,7 +36,10 @@ function selectDemo(): DemoConfig {
     return demos.salvia;
   }
 
-  if (requested === "halden" && demos.halden) {
+  if (
+    (requested === "halden" || requested === "clinica-halden") &&
+    demos.halden
+  ) {
     return demos.halden;
   }
 

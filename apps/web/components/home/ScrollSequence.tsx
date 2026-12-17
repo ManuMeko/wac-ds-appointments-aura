@@ -113,11 +113,15 @@ function pinStage(
   stage.style.height = `${viewport}px`;
 
   if (inView) {
+    const viewWidth = document.documentElement.clientWidth || window.innerWidth;
+    const left = Math.max(0, Math.min(rect.left, viewWidth));
+    const width = Math.max(0, Math.min(rect.width, viewWidth - left));
     stage.style.position = "fixed";
     stage.style.top = "0px";
     stage.style.bottom = "auto";
-    stage.style.left = `${rect.left}px`;
-    stage.style.width = `${rect.width}px`;
+    stage.style.right = "auto";
+    stage.style.left = `${left}px`;
+    stage.style.width = `${width}px`;
     return;
   }
 

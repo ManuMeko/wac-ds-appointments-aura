@@ -374,3 +374,35 @@ a.biz-access-grava:hover {
   border-color: #1E3A8A;
   color: #ffffff;
 }
+
+[data-theme="grava"] .aura-service-media {
+  background: #e7e1d8;
+}
+
+[data-theme="grava"] .site-header {
+  z-index: 80;
+}
+
+[data-theme="grava"] .site-header[data-header-surface="film"][data-header-scrolled="true"] {
+  background-color: rgba(20, 20, 20, 0.92);
+  border-bottom-color: rgba(246, 243, 238, 0.16);
+}
+
+[data-theme="grava"] .site-header[data-header-surface="film"] .header-brand-mark {
+  color: #f6f3ee;
+  -webkit-text-fill-color: #f6f3ee;
+}
+
+[data-theme="grava"] a.header-business[data-on-video="true"] {
+  color: #f6f3ee;
+  -webkit-text-fill-color: #f6f3ee;
+  background-color: rgba(20, 20, 20, 0.92);
+  border-color: rgba(246, 243, 238, 0.42);
+}
+
+[data-theme="grava"] a.header-business[data-on-video="true"]:hover {
+  color: #f6f3ee;
+  -webkit-text-fill-color: #f6f3ee;
+  background-color: #141414;
+  border-color: rgba(246, 243, 238, 0.72);
+}

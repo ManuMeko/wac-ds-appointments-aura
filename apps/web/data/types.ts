@@ -36,6 +36,8 @@ export type Service = {
   price: string;
   category: string;
   featured: boolean;
+  /** Foto de la tarjeta. Aura sigue con sus stills; Halden y Grava la declaran aquí. */
+  image?: string;
   icon?: TradeIconName;
   /** Slug del servicio en el seed. Sin este campo la fila abre /reservar en el paso 1. */
   bookingSlug?: string;
