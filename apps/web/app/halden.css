@@ -273,6 +273,17 @@
   font-weight: 500;
 }
 
+/* Literata cuelga por debajo de leading 0.88 y roza el cuerpo del hero. */
+@media (min-width: 1024px) {
+  [data-theme="halden"] #inicio h1 {
+    line-height: 0.96;
+  }
+
+  [data-theme="halden"] #inicio h1 + p {
+    margin-top: 2.5rem;
+  }
+}
+
 [data-theme="halden"] .reveal {
   opacity: 0;
   transform: translate3d(0, 28px, 0);
