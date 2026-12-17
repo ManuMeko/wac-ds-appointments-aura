@@ -8,16 +8,20 @@
     "start": "next start",
     "lint": "eslint",
     "dev:salvia": "set NEXT_PUBLIC_DEMO=salvia&& next dev",
-    "build:salvia": "set NEXT_PUBLIC_DEMO=salvia&& next build"
+    "build:salvia": "set NEXT_PUBLIC_DEMO=salvia&& next build",
+    "dev:barra": "set NEXT_PUBLIC_DEMO=barra&& next dev",
+    "build:barra": "set NEXT_PUBLIC_DEMO=barra&& next build"
   },
   "dependencies": {
     "next": "16.3.6",
+    "qrcode": "^1.5.4",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "babel-plugin-react-compiler": "1.0.0",
