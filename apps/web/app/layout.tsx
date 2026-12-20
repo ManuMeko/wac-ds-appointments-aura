@@ -112,6 +112,21 @@ const gravaSans = Instrument_Sans({
   weight: ["400", "500", "600"],
 });
 
+const defiendemeSerif = Newsreader({
+  variable: "--font-defiendeme-serif",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+const defiendemeSans = Instrument_Sans({
+  variable: "--font-defiendeme-sans",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600"],
+});
+
 const demoIcon =
   business.theme === "taller"
     ? "/icons/taller.svg"
@@ -123,7 +138,9 @@ const demoIcon =
           ? "/icons/halden.svg"
           : business.theme === "grava"
             ? "/icons/grava.svg"
-            : "/icons/aura.svg";
+            : business.theme === "defiendeme"
+              ? "/icons/defiendeme.svg"
+              : "/icons/aura.svg";
 
 /* =========================================================
    SITE URL
@@ -353,6 +370,8 @@ export default function RootLayout({
         business.theme === "halden" ? haldenSerif.variable : "",
         business.theme === "grava" ? gravaDisplay.variable : "",
         business.theme === "grava" ? gravaSans.variable : "",
+        business.theme === "defiendeme" ? defiendemeSerif.variable : "",
+        business.theme === "defiendeme" ? defiendemeSans.variable : "",
       ]
         .filter(Boolean)
         .join(" ")}

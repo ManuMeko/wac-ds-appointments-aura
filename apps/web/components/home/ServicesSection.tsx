@@ -16,7 +16,10 @@ import { publicAssetExists } from "@/lib/publicAsset";
 
 export function ServicesSection() {
   const taller = business.theme === "taller";
-  const photoCards = business.theme === "halden" || business.theme === "grava";
+  const photoCards =
+    business.theme === "halden" ||
+    business.theme === "grava" ||
+    business.theme === "defiendeme";
   const whatsappHref = `https://wa.me/${business.contact.whatsappNumber}`;
 
   const intro = (

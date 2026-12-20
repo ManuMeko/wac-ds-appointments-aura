@@ -9,10 +9,18 @@ export function GallerySection() {
     <section id="gabinete" className="bg-(--canvas)">
       <div className="mx-auto w-full max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28 xl:px-16">
         <p className="text-[10px] font-semibold uppercase tracking-[0.27em] text-(--accent)">
-          {business.theme === "grava" ? "El salón" : "El gabinete"}
+          {business.theme === "grava"
+            ? "El salón"
+            : business.theme === "defiendeme"
+              ? "El despacho"
+              : "El gabinete"}
         </p>
         <h2 className="mt-5 max-w-[16ch] font-serif text-5xl leading-[0.96] tracking-[-0.035em] text-(--ink) sm:text-6xl">
-          {business.theme === "grava" ? "Cuatro planos del salón." : "Cuatro planos del gabinete."}
+          {business.theme === "grava"
+            ? "Cuatro planos del salón."
+            : business.theme === "defiendeme"
+              ? "Cuatro planos del despacho."
+              : "Cuatro planos del gabinete."}
         </h2>
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
           {shots.map((shot) => (

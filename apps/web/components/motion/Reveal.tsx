@@ -47,7 +47,8 @@ export function Reveal({
     business.theme !== "taller" &&
     business.theme !== "salvia" &&
     business.theme !== "halden" &&
-    business.theme !== "grava"
+    business.theme !== "grava" &&
+    business.theme !== "defiendeme"
   ) {
     return children;
   }

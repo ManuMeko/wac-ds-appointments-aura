@@ -1,9 +1,9 @@
 /**
  * Contrato compartido por las demos del Modelo 01.
- * Aura, Motorline, Salvia y Bar La Esquina cumplen el mismo tipo.
+ * Aura, Motorline, Salvia, Bar La Esquina, Halden, Grava y Defiéndeme cumplen el mismo tipo.
  */
 
-export type DemoId = "aura" | "taller" | "salvia" | "barra" | "halden" | "grava";
+export type DemoId = "aura" | "taller" | "salvia" | "barra" | "halden" | "grava" | "defiendeme";
 
 export type NavigationItem = {
   label: string;

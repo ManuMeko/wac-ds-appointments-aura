@@ -42,7 +42,8 @@ function readHeaderChrome(): HeaderChrome {
   const selector =
     business.theme === "taller" ||
     business.theme === "halden" ||
-    business.theme === "grava"
+    business.theme === "grava" ||
+    business.theme === "defiendeme"
       ? "[data-scroll-sequence], [data-header-ink='light']"
       : "[data-scroll-sequence]";
   const zones = document.querySelectorAll(selector);
@@ -130,7 +131,10 @@ export function SiteHeader({
   const onVideo = chrome.onVideo;
   const auraOnVideo = onVideo && business.theme === "aura";
   const editorialDark =
-    onVideo && (business.theme === "halden" || business.theme === "grava");
+    onVideo &&
+    (business.theme === "halden" ||
+      business.theme === "grava" ||
+      business.theme === "defiendeme");
   // La home lleva overflow-x: hidden, así que sticky no se ancla.
   // Cambiar fixed/sticky al cruzar el vídeo mueve el layout y el
   // snapshot rebota: el header se queda fixed en toda la secuencia.

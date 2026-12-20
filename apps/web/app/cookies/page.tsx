@@ -125,7 +125,16 @@ const appointmentStorage = [
   },
 ];
 
-const technicalStorage = business.theme === "barra" ? [] : appointmentStorage;
+const technicalStorage =
+  business.theme === "barra"
+    ? []
+    : business.theme === "defiendeme"
+      ? appointmentStorage.map((item) =>
+          item.purpose === "Gestión de la cita"
+            ? { ...item, purpose: "Gestión de la consulta" }
+            : item,
+        )
+      : appointmentStorage;
 
 export default function CookiesPage() {
   return (
@@ -324,7 +333,9 @@ export default function CookiesPage() {
                   <p>
                     {business.theme === "barra"
                       ? "Este sitio no usa cookies de analítica ni de publicidad, ni escribe datos en el navegador. El número de mesa viaja solo en el enlace de la carta. Por eso no se muestra un banner de consentimiento."
-                      : "Este sitio no usa cookies de analítica ni de publicidad. El almacenamiento de esta tabla es técnico y estrictamente necesario: mantiene la sesión del panel y permite gestionar la cita reservada. Por eso no se muestra un banner de consentimiento."}
+                      : business.theme === "defiendeme"
+                        ? "Este sitio no usa cookies de analítica ni de publicidad. El almacenamiento de esta tabla es técnico y estrictamente necesario: mantiene la sesión del panel y permite gestionar la consulta pedida. Por eso no se muestra un banner de consentimiento."
+                        : "Este sitio no usa cookies de analítica ni de publicidad. El almacenamiento de esta tabla es técnico y estrictamente necesario: mantiene la sesión del panel y permite gestionar la cita reservada. Por eso no se muestra un banner de consentimiento."}
                   </p>
                 </div>
 
@@ -381,10 +392,9 @@ export default function CookiesPage() {
                   </p>
 
                   <p>
-                    Esto puede ocurrir, por ejemplo, al integrar herramientas de
-                    analítica, mapas, reproductores multimedia, sistemas de
-                    reservas, chats, redes sociales u otros servicios de
-                    terceros.
+                    {business.theme === "defiendeme"
+                      ? "Esto puede ocurrir, por ejemplo, al integrar herramientas de analítica, mapas, reproductores multimedia, sistemas de agenda, chats, redes sociales u otros servicios de terceros."
+                      : "Esto puede ocurrir, por ejemplo, al integrar herramientas de analítica, mapas, reproductores multimedia, sistemas de reservas, chats, redes sociales u otros servicios de terceros."}
                   </p>
 
                   <p>

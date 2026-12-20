@@ -90,7 +90,11 @@ export default function Home() {
       ) : null}
       <SiteHeader
         overSequence={
-          salvia || ready || business.theme === "halden" || business.theme === "grava"
+          salvia ||
+          ready ||
+          business.theme === "halden" ||
+          business.theme === "grava" ||
+          business.theme === "defiendeme"
         }
       />
 

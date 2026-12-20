@@ -12,7 +12,9 @@ import { business } from "@/config/business";
 
 export function HeroSection({ showImage }: { showImage: boolean }) {
   const editorial =
-    business.theme === "halden" || business.theme === "grava";
+    business.theme === "halden" ||
+    business.theme === "grava" ||
+    business.theme === "defiendeme";
 
   return (
     <section

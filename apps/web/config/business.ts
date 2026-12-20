@@ -1,5 +1,6 @@
 import { auraConfig } from "@/data/aura";
 import { barraConfig } from "@/data/barra";
+import { defiendemeConfig } from "@/data/defiendeme";
 import { gravaConfig } from "@/data/grava";
 import { haldenConfig } from "@/data/halden";
 import { salviaConfig } from "@/data/salvia";
@@ -10,7 +11,7 @@ import type { DemoConfig, DemoId } from "@/data/types";
  * Demo activa del sitio.
  *
  * NEXT_PUBLIC_DEMO elige el contenido y el tema en el build
- * (aura | taller | salvia | barra | halden | clinica-halden | grava).
+ * (aura | taller | salvia | barra | halden | clinica-halden | grava | defiendeme).
  * Si falta o no coincide, se usa Aura.
  * Un export estático publica una sola demo.
  */
@@ -22,6 +23,7 @@ const demos: Record<DemoId, DemoConfig> = {
   barra: barraConfig,
   halden: haldenConfig,
   grava: gravaConfig,
+  defiendeme: defiendemeConfig,
 };
 
 function selectDemo(): DemoConfig {
@@ -45,6 +47,10 @@ function selectDemo(): DemoConfig {
 
   if (requested === "grava") {
     return demos.grava;
+  }
+
+  if (requested === "defiendeme") {
+    return demos.defiendeme;
   }
 
   return demos.aura;
