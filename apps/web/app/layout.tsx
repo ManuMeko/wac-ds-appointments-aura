@@ -1,7 +1,7 @@
 // apps/web/app/layout.tsx
 
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Fraunces, Geist, Instrument_Sans, Literata, Manrope, Outfit, Source_Sans_3, Syne } from "next/font/google";
+import { Cormorant_Garamond, Fraunces, Geist, Instrument_Sans, Literata, Manrope, Newsreader, Outfit, Source_Sans_3, Syne } from "next/font/google";
 
 import { business } from "@/config/business";
 import { getSiteUrl } from "@/lib/site";
@@ -100,6 +100,21 @@ const gravaDisplay = Syne({
 
 const gravaSans = Instrument_Sans({
   variable: "--font-grava-sans",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600"],
+});
+
+const defiendemeSerif = Newsreader({
+  variable: "--font-defiendeme-serif",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+});
+
+const defiendemeSans = Instrument_Sans({
+  variable: "--font-defiendeme-sans",
   subsets: ["latin"],
   display: "swap",
   weight: ["400", "500", "600"],
@@ -270,7 +285,9 @@ export const metadata: Metadata = {
                 ? "/icons/halden.svg"
                 : business.theme === "grava"
                   ? "/icons/grava.svg"
-                  : "/icons/aura.svg",
+                  : business.theme === "defiendeme"
+                    ? "/icons/defiendeme.svg"
+                    : "/icons/aura.svg",
         type: "image/svg+xml",
       },
     ],
@@ -334,6 +351,8 @@ export default function RootLayout({
         business.theme === "halden" ? haldenSerif.variable : "",
         business.theme === "grava" ? gravaDisplay.variable : "",
         business.theme === "grava" ? gravaSans.variable : "",
+        business.theme === "defiendeme" ? defiendemeSerif.variable : "",
+        business.theme === "defiendeme" ? defiendemeSans.variable : "",
       ]
         .filter(Boolean)
         .join(" ")}

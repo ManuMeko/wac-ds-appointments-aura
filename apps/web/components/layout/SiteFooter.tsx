@@ -414,13 +414,15 @@ function BusinessAccessLink() {
           ? "biz-access-halden"
           : business.theme === "grava"
             ? "biz-access-grava"
-            : "biz-access-aura";
+            : business.theme === "defiendeme"
+              ? "biz-access-defiendeme"
+              : "biz-access-aura";
 
   return (
     <a href="/business/login" className={`biz-access ${variant}`}>
 
       <LockIcon />
-      Acceso negocio
+      {business.theme === "defiendeme" ? "Acceso despacho" : "Acceso negocio"}
     </a>
   );
 }

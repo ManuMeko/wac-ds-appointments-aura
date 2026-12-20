@@ -1,4 +1,5 @@
 import { auraConfig } from "@/data/aura";
+import { defiendemeConfig } from "@/data/defiendeme";
 import { gravaConfig } from "@/data/grava";
 import { haldenConfig } from "@/data/halden";
 import { salviaConfig } from "@/data/salvia";
@@ -9,11 +10,12 @@ import type { DemoConfig, DemoId } from "@/data/types";
  * Configuración activa del sitio.
  *
  * NEXT_PUBLIC_DEMO elige el contenido y el tema
- * (aura | taller | salvia | halden | clinica-halden | grava).
+ * (aura | taller | salvia | halden | clinica-halden | grava | defiendeme | defiendeme-abogados).
  * Cada demo declara su slug. NEXT_PUBLIC_BUSINESS_SLUG, si existe,
  * sustituye solo ese slug al hablar con el API.
  *
  * `demos.taller` es Motorline. `demos.salvia` es el restaurante.
+ * `demos.defiendeme` es Defiéndeme Abogados.
  * Si la variable pide una demo que no está en el mapa, se usa Aura.
  */
 
@@ -23,6 +25,7 @@ const demos: Record<DemoId, DemoConfig | null> = {
   salvia: salviaConfig,
   halden: haldenConfig,
   grava: gravaConfig,
+  defiendeme: defiendemeConfig,
 };
 
 function selectDemo(): DemoConfig {
@@ -45,6 +48,13 @@ function selectDemo(): DemoConfig {
 
   if (requested === "grava" && demos.grava) {
     return demos.grava;
+  }
+
+  if (
+    (requested === "defiendeme" || requested === "defiendeme-abogados") &&
+    demos.defiendeme
+  ) {
+    return demos.defiendeme;
   }
 
   return demos.aura ?? auraConfig;

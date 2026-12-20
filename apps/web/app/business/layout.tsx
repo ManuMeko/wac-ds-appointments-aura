@@ -511,7 +511,9 @@ export default function BusinessLayout({
             ? "business-login min-h-screen bg-[#100e0c] text-[#fafaf9]"
             : business.theme === "salvia"
               ? "business-login min-h-screen bg-[#F7F4EE] text-[#1C1B18]"
-              : "business-login min-h-screen bg-[#f3ebe3] text-[#2b2521]"
+              : business.theme === "defiendeme"
+                ? "business-login min-h-screen bg-[#FAF8F4] text-[#0E1B2A]"
+                : "business-login min-h-screen bg-[#f3ebe3] text-[#2b2521]"
         }
       >
         {children}

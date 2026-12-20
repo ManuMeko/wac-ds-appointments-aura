@@ -16,7 +16,7 @@ export function HeroSection({ showImage }: { showImage: boolean }) {
   return (
     <section
       id="inicio"
-      className={`relative isolate overflow-hidden${business.theme === "aura" ? " pt-[76px]" : ""}`}
+      className={`relative isolate overflow-hidden${business.theme === "aura" || business.theme === "defiendeme" ? " pt-[76px]" : ""}`}
     >
       {/* =====================================================
           BACKGROUND

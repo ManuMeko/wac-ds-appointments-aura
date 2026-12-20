@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -653,9 +654,9 @@ export function SalviaBooking() {
               >
                 {copy.manageCta}
               </a>
-              <a href="/" className="inline-flex h-12 items-center justify-center text-sm text-[#5E594F] underline-offset-4 hover:underline">
+              <Link href="/" className="inline-flex h-12 items-center justify-center text-sm text-[#5E594F] underline-offset-4 hover:underline">
                 Volver a Salvia
-              </a>
+              </Link>
             </div>
           </section>
         ) : null}

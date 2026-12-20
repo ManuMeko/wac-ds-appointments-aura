@@ -79,6 +79,8 @@ export function SalviaExperience() {
     const scrollable = track.offsetHeight - viewport;
     if (scrollable <= 0) return;
     heldClockRef.current = (index + 0.06) / CHAPTERS;
+    // Event handler: the hold clock is compared later with performance.now().
+    // eslint-disable-next-line react-hooks/purity -- scrollToChapter runs on click, not during render
     holdUntilRef.current = performance.now() + 900;
     const progress = (index + 0.12) / CHAPTERS;
     const top =

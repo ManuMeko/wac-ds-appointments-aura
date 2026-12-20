@@ -369,7 +369,7 @@ export default function BusinessLoginPage() {
     : `${business.hero.title} ${business.hero.highlightedTitle}`.replace(/\s+/g, " ").trim();
 
   return (
-    <div className={aura || salvia || business.theme === "halden" || business.theme === "grava" ? "biz-gate biz-gate-aura" : "biz-gate biz-gate-taller"}>
+    <div className={aura || salvia || business.theme === "halden" || business.theme === "grava" || business.theme === "defiendeme" ? "biz-gate biz-gate-aura" : "biz-gate biz-gate-taller"}>
       <div className="biz-gate-mobile-bg" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={poster} alt="" />

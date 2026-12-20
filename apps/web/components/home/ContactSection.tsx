@@ -337,9 +337,15 @@ export function ContactSection() {
                   </p>
 
                   <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={
+                      business.theme === "defiendeme" ? "/reservar" : whatsappHref
+                    }
+                    target={business.theme === "defiendeme" ? undefined : "_blank"}
+                    rel={
+                      business.theme === "defiendeme"
+                        ? undefined
+                        : "noopener noreferrer"
+                    }
                     className="group mt-4 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-(--p-4c4038) transition-colors duration-200 hover:text-(--accent-line)"
                   >
                     {business.contactSection.guidanceCta}

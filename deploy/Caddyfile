@@ -27,6 +27,11 @@
 	reverse_proxy web-grava:3000
 }
 
+{$DEFIENDEME_DOMAIN} {
+	encode gzip
+	reverse_proxy web-defiendeme:3000
+}
+
 # reverse_proxy de Caddy 2 envía X-Forwarded-For y
 # X-Forwarded-Proto por defecto. No se reescriben aquí:
 # header_up los duplicaría.

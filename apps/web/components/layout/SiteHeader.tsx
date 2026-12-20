@@ -28,7 +28,8 @@ function subscribeHeaderChrome(onChange: () => void) {
     business.theme !== "aura" &&
     business.theme !== "salvia" &&
     business.theme !== "halden" &&
-    business.theme !== "grava"
+    business.theme !== "grava" &&
+    business.theme !== "defiendeme"
   ) {
     return () => {};
   }
@@ -81,7 +82,8 @@ function readHeaderChrome(): HeaderChrome {
     business.theme !== "taller" &&
     business.theme !== "salvia" &&
     business.theme !== "halden" &&
-    business.theme !== "grava"
+    business.theme !== "grava" &&
+    business.theme !== "defiendeme"
   ) {
     return AURA_REST;
   }
@@ -128,7 +130,8 @@ function getHeaderChromeServerSnapshot(overSequence: boolean): HeaderChrome {
   if (
     business.theme === "salvia" ||
     business.theme === "halden" ||
-    business.theme === "grava"
+    business.theme === "grava" ||
+    business.theme === "defiendeme"
   ) {
     return overSequence ? VIDEO_TOP_CHROME : AURA_REST;
   }
@@ -198,6 +201,9 @@ function businessAccessClass(aura: boolean, onVideo: boolean, mobile = false) {
     if (business.theme === "grava") {
       return `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#1E3A8A] bg-[#F6F3EE] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#141414] transition-colors duration-200 hover:bg-[#E7E1D8] ${focus} focus-visible:outline-[#1E3A8A]`;
     }
+    if (business.theme === "defiendeme") {
+      return `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#162C46] bg-[#FAF8F4] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0E1B2A] transition-colors duration-200 hover:bg-[#F2EFE9] ${focus} focus-visible:outline-[#162C46]`;
+    }
     return `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#f97316] bg-[#1c1917] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#fff7ed] transition-colors duration-200 hover:bg-[#292524] ${focus} focus-visible:outline-[#f97316]`;
   }
 
@@ -234,6 +240,14 @@ function businessAccessClass(aura: boolean, onVideo: boolean, mobile = false) {
 
   if (business.theme === "grava") {
     return `${base} border-[#1E3A8A]/35 bg-[#F6F3EE]/85 text-[#141414] hover:bg-[#E7E1D8] ${focus} focus-visible:outline-[#1E3A8A]`;
+  }
+
+  if (business.theme === "defiendeme" && onVideo) {
+    return `${base} border-[#FAF8F4]/45 bg-[#0E1B2A]/90 text-[#FAF8F4] hover:border-[#FAF8F4]/70 hover:bg-[#0E1B2A] ${focus} focus-visible:outline-[#FAF8F4]`;
+  }
+
+  if (business.theme === "defiendeme") {
+    return `${base} border-[#162C46]/35 bg-[#FAF8F4]/85 text-[#0E1B2A] hover:bg-[#F2EFE9] ${focus} focus-visible:outline-[#162C46]`;
   }
 
   if (onVideo) {
@@ -276,6 +290,8 @@ export function SiteHeader({
   const aura = business.theme === "aura";
   const auraOnVideo = aura && onVideo;
   const reserveHeader = (aura || business.theme === "salvia") && pathname !== "/";
+  const businessAccessLabel =
+    business.theme === "defiendeme" ? "Acceso despacho" : "Acceso negocio";
 
   function closeMobileMenu() {
     setMobileMenuOpen(false);
@@ -391,12 +407,12 @@ export function SiteHeader({
         <div className="hidden items-center gap-3 sm:flex">
           <a
             href="/business/login"
-            aria-label="Acceso negocio"
+            aria-label={businessAccessLabel}
             data-on-video={onVideo ? "true" : "false"}
             className={`header-business ${businessAccessClass(aura, onVideo)}`}
           >
             <LockIcon />
-            <span className="hidden md:inline">Acceso negocio</span>
+            <span className="hidden md:inline">{businessAccessLabel}</span>
           </a>
           <a
             href={PUBLIC_BOOKING_HREF}
@@ -487,7 +503,7 @@ export function SiteHeader({
             className={`header-business ${businessAccessClass(aura, false, true)}`}
           >
             <LockIcon />
-            Acceso negocio
+            {businessAccessLabel}
           </a>
 
           <div className="mt-6 border-t border-(--heading)/10 pt-5">

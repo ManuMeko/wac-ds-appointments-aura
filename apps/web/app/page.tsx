@@ -106,7 +106,10 @@ export default function Home() {
       ) : null}
       <SiteHeader
         overSequence={
-          (aura || business.theme === "halden" || business.theme === "grava") &&
+          (aura ||
+            business.theme === "halden" ||
+            business.theme === "grava" ||
+            business.theme === "defiendeme") &&
           framesReady
         }
       />

@@ -12,7 +12,9 @@ export default function manifest(): MetadataRoute.Manifest {
           ? "/icons/halden.svg"
           : business.theme === "grava"
             ? "/icons/grava.svg"
-            : "/icons/aura.svg";
+            : business.theme === "defiendeme"
+              ? "/icons/defiendeme.svg"
+              : "/icons/aura.svg";
 
   return {
     name: business.brand.name,

@@ -630,7 +630,7 @@ export function ServicesSection() {
                             {meta.duration}
                           </span>
                           <span className="mt-4 text-[10px] font-semibold uppercase tracking-[0.2em]">
-                            Reservar cita
+                            {business.header.bookingCta}
                           </span>
                         </div>
                       </div>
