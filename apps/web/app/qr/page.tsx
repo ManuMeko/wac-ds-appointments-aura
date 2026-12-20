@@ -27,10 +27,6 @@ function svgMarkup(svg: string) {
 export default async function QrPage() {
   if (business.theme !== "barra") notFound();
 
-  const origin = (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "http://localhost:3000"
-  ).replace(/\/$/, "");
-
   const cards = await Promise.all(
     Array.from({ length: barraTableCount }, async (_, index) => {
       const mesa = index + 1;
@@ -63,9 +59,8 @@ export default async function QrPage() {
                 Mesas 1 a {barraTableCount}
               </p>
               <p className="mt-3 max-w-xl text-sm leading-6 text-[#F7F1E6]/80">
-                Cada código abre la carta de esa mesa. Ahora apuntan a {origin}.
-                Para imprimirlos con la dirección pública, genera el sitio con
-                NEXT_PUBLIC_SITE_URL.
+                Cada código abre la carta de esa mesa. Imprime esta hoja y deja
+                uno en cada mesa.
               </p>
             </div>
             <BarraQrPrint />
