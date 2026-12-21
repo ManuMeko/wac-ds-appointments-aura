@@ -603,6 +603,20 @@ export const salviaConfig: DemoConfig = {
     secondaryCta: { label: "Ver la carta", href: "#carta" },
   },
 
+  /**
+   * 120 fotogramas, 12 s. El scroll mueve el lienzo, como Defiéndeme.
+   * El vídeo queda para el acceso negocio. Si falta frame_0001.webp,
+   * la home mantiene el hero de vídeo.
+   */
+  scrollSequence: {
+    basePath: "/images/salvia/sequence",
+    frameCount: 120,
+    fileExtension: "webp",
+    video: "/videos/salvia-hero.mp4",
+    heightVh: 360,
+    holdVh: 12,
+  },
+
   stats: [
     { value: "2", label: "Turnos al día" },
     { value: "48", label: "Cubiertos" },

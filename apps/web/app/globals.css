@@ -6786,6 +6786,15 @@ a.biz-access-salvia:hover {
   backface-visibility: hidden;
 }
 
+[data-theme="salvia"] [data-scroll-sequence] .hero-film-still,
+[data-theme="salvia"] [data-scroll-sequence] .hero-film-media {
+  object-position: center 42%;
+}
+
+[data-theme="salvia"] .salvia-hero-overlay {
+  color: #f7f4ee;
+}
+
 [data-theme="salvia"] .salvia-hero-film {
   transform-origin: 50% 46%;
   animation: salvia-hero-drift 20s ease-in-out infinite alternate;

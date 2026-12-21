@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 import {
   type FrameStatus,
@@ -168,6 +174,11 @@ type ScrollSequenceProps = {
   backdrop?: boolean;
   load?: boolean;
   filmRef?: RefObject<ScrollSequenceHandle | null>;
+  /**
+   * Capa propia encima del lienzo. El pin y el avance de fotogramas
+   * siguen siendo los de esta secuencia; no se pintan los capítulos.
+   */
+  foreground?: ReactNode;
 };
 
 function OverlayCopy({
@@ -387,6 +398,7 @@ export function ScrollSequence({
   backdrop = false,
   load = true,
   filmRef,
+  foreground,
 }: ScrollSequenceProps) {
   const reducedMotion = usePrefersReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
@@ -407,7 +419,7 @@ export function ScrollSequence({
   const trackHeight =
     (Number.isFinite(sequence.heightVh) ? sequence.heightVh : 100) +
     Math.max(0, holdVh);
-  const onVideo = Boolean(lead) || overlays.length > 0;
+  const onVideo = Boolean(lead) || overlays.length > 0 || Boolean(foreground);
   /**
    * Taller ignora el mp4 del hero: el scroll mueve los fotogramas.
    * El archivo sigue en el config para el acceso negocio.
@@ -772,7 +784,7 @@ export function ScrollSequence({
           />
         ) : null}
 
-        {reducedMotion || !lead || overlays.length > 0 ? null : (
+        {foreground || reducedMotion || !lead || overlays.length > 0 ? null : (
           <div className="hero-copy">
             <div className="hero-copy-wash" aria-hidden="true" />
             <div className="hero-copy-slot">
@@ -783,7 +795,7 @@ export function ScrollSequence({
           </div>
         )}
 
-        {reducedMotion || overlays.length === 0 ? null : (
+        {foreground || reducedMotion || overlays.length === 0 ? null : (
           <div className="hero-copy">
             <div className="hero-copy-wash" aria-hidden="true" />
             <div className="hero-copy-slot">
@@ -835,7 +847,13 @@ export function ScrollSequence({
           </div>
         )}
 
-        {reducedMotion || !onVideo ? null : (
+        {foreground ? (
+          <div className="pointer-events-auto absolute inset-0 z-[2]">
+            {foreground}
+          </div>
+        ) : null}
+
+        {foreground || reducedMotion || !onVideo ? null : (
           <div
             data-scroll-hint
             className={skin === "aura" ? "scroll-hint aura-scroll-hint" : "scroll-hint"}
@@ -847,7 +865,7 @@ export function ScrollSequence({
         )}
       </div>
 
-      {reducedMotion && (lead || overlays.length > 0) ? (
+      {reducedMotion && !foreground && (lead || overlays.length > 0) ? (
         <div className="mx-auto grid w-full max-w-[1440px] gap-16 px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
           {lead ? <LeadCopy lead={lead} onDark={false} /> : null}
           {overlays.map((overlay) => (

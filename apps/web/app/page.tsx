@@ -13,8 +13,8 @@ import { OwnerControlSection } from "@/components/home/OwnerControlSection";
 import { PhilosophySection } from "@/components/home/PhilosophySection";
 import { ReviewsSection } from "@/components/home/ReviewsSection";
 import { SalviaExperience } from "@/components/home/SalviaExperience";
-import { SalviaHero } from "@/components/home/SalviaHero";
 import { SalviaMenu } from "@/components/home/SalviaMenu";
+import { SalviaOpening } from "@/components/home/SalviaOpening";
 import { SalviaTeam } from "@/components/home/SalviaTeam";
 import { BarraHero } from "@/components/home/BarraHero";
 import { BarraHoy } from "@/components/home/BarraHoy";
@@ -70,12 +70,22 @@ export const metadata: Metadata = {
 
 export default function Home() {
   if (business.theme === "salvia") {
+    const sequence = business.scrollSequence;
+    const framesReady = scrollSequenceReady(sequence);
+    const firstFrame =
+      framesReady && sequence
+        ? `${sequence.basePath.replace(/\/$/, "")}/frame_0001.${sequence.fileExtension}`
+        : null;
+
     return (
       <div className="salvia-home min-h-screen overflow-x-hidden bg-(--canvas) text-(--ink)">
         <JsonLd />
+        {firstFrame ? (
+          <link rel="preload" as="image" href={firstFrame} fetchPriority="high" />
+        ) : null}
         <SiteHeader overSequence />
         <main>
-          <SalviaHero />
+          <SalviaOpening ready={framesReady} sequence={sequence} />
           <SalviaMenu />
           <SalviaExperience />
           <SalviaTeam />
