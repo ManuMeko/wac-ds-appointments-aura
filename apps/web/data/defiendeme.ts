@@ -152,6 +152,75 @@ export const defiendemeConfig: DemoConfig = {
     { label: "Contacto", href: "/#contacto" },
   ],
 
+  scrollSequence: {
+    basePath: "/images/defiendeme/sequence",
+    frameCount: 120,
+    fileExtension: "webp",
+    video: "/videos/defiendeme-hero.mp4",
+    heightVh: 280,
+    holdVh: 10,
+    overlays: [
+      {
+        from: 0,
+        to: 0.34,
+        align: "start",
+        level: "h1",
+        title: "Defensa jurídica,",
+        italic: "sin letra pequeña.",
+        text: "Despacho en Madrid y videollamada en toda España. Reserva directamente con el abogado de tu área.",
+        primaryCta: { label: "Reservar consulta", href: "/reservar" },
+        secondaryCta: { label: "Ver áreas", href: "#servicios" },
+      },
+      {
+        from: 0.36,
+        to: 0.68,
+        align: "end",
+        title: "Primero se lee el caso.",
+        italic: "Después se dice el camino.",
+        text: "Un plano continuo de la primera valoración a la estrategia. Plazos, viabilidad y honorarios por escrito.",
+      },
+      {
+        from: 0.7,
+        to: 1,
+        align: "start",
+        title: "Un abogado. Tu expediente.",
+        text: "Sin centralitas ni intermediarios: quien dirige la consulta es quien lleva tu procedimiento.",
+        primaryCta: { label: "Reservar consulta", href: "/reservar" },
+      },
+    ],
+  },
+
+  experienceSequence: {
+    basePath: "/images/defiendeme/experiencia",
+    frameCount: 96,
+    fileExtension: "webp",
+    heightVh: 260,
+    holdVh: 8,
+    overlays: [
+      {
+        from: 0,
+        to: 0.32,
+        align: "start",
+        title: "La documentación",
+        text: "Revisamos contratos, nóminas o pólizas antes de recomendar cualquier paso.",
+      },
+      {
+        from: 0.34,
+        to: 0.66,
+        align: "end",
+        title: "La estrategia",
+        text: "Te decimos si compensa reclamar, qué plazo corre y cuánto cuesta desde el primer día.",
+      },
+      {
+        from: 0.68,
+        to: 1,
+        align: "start",
+        title: "El seguimiento",
+        text: "Presencial en Velázquez o por videollamada, siempre con el mismo abogado al frente.",
+      },
+    ],
+  },
+
   hero: {
     eyebrow: "Despacho de abogados · Madrid",
     title: "Tu caso,",

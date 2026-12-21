@@ -631,3 +631,24 @@ a.biz-access-defiendeme:hover {
   background-color: rgba(250, 248, 244, 0.94);
   border-bottom-color: rgba(221, 216, 206, 0.9);
 }
+
+@media (min-width: 1024px) {
+  [data-theme="defiendeme"] .hero-copy {
+    padding-left: max(4.5rem, env(safe-area-inset-left, 0px));
+    padding-right: max(4rem, env(safe-area-inset-right, 0px));
+  }
+
+  [data-theme="defiendeme"] .hero-copy-slot {
+    width: min(34rem, 100%);
+    max-width: min(34rem, 100%);
+    margin-left: 0;
+  }
+
+  [data-theme="defiendeme"] .hero-chapter-card {
+    max-width: 100%;
+  }
+
+  [data-theme="defiendeme"] .hero-line {
+    padding-left: 0.14em;
+  }
+}
