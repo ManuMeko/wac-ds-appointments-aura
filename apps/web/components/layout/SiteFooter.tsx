@@ -416,7 +416,9 @@ function BusinessAccessLink() {
             ? "biz-access-grava"
             : business.theme === "defiendeme"
               ? "biz-access-defiendeme"
-              : "biz-access-aura";
+              : business.theme === "barra"
+                ? "biz-access-barra"
+                : "biz-access-aura";
 
   return (
     <a href="/business/login" className={`biz-access ${variant}`}>

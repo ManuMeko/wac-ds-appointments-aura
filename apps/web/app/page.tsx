@@ -16,6 +16,10 @@ import { SalviaExperience } from "@/components/home/SalviaExperience";
 import { SalviaHero } from "@/components/home/SalviaHero";
 import { SalviaMenu } from "@/components/home/SalviaMenu";
 import { SalviaTeam } from "@/components/home/SalviaTeam";
+import { BarraHero } from "@/components/home/BarraHero";
+import { BarraHoy } from "@/components/home/BarraHoy";
+import { BarraMenu } from "@/components/home/BarraMenu";
+import { BarraTeam } from "@/components/home/BarraTeam";
 import { ScrollSequence } from "@/components/home/ScrollSequence";
 import { ServicesSection } from "@/components/home/ServicesSection";
 import { StatBand } from "@/components/home/StatBand";
@@ -75,6 +79,24 @@ export default function Home() {
           <SalviaMenu />
           <SalviaExperience />
           <SalviaTeam />
+          <ReviewsSection />
+          <ContactSection />
+        </main>
+        <SiteFooter />
+      </div>
+    );
+  }
+
+  if (business.theme === "barra") {
+    return (
+      <div className="barra-home min-h-screen overflow-x-hidden bg-(--canvas) text-(--ink)">
+        <JsonLd />
+        <SiteHeader overSequence />
+        <main>
+          <BarraHero />
+          <BarraMenu />
+          <BarraHoy />
+          <BarraTeam />
           <ReviewsSection />
           <ContactSection />
         </main>

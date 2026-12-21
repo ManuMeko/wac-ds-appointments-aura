@@ -1,6 +1,7 @@
 "use client";
 
 import { asRestaurant } from "@/lib/restaurantCopy";
+import { business as siteBusiness } from "@/config/business";
 import {
   useCallback,
   useEffect,
@@ -2168,7 +2169,7 @@ export default function BusinessSettingsPage() {
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#796b62] md:text-base">
             {asRestaurant(
               "Gestiona la identidad, contacto, ubicación, configuración regional y reservas públicas de tu negocio.",
-              "Identidad, contacto, horarios y reservas de mesa de Salvia.",
+              `Identidad, contacto, horarios y reservas de mesa de ${siteBusiness.brand.name}.`,
             )}
           </p>
         </div>

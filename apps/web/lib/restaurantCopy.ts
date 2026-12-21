@@ -5,5 +5,7 @@ import { business } from "@/config/business";
  * Salvia usa el de restaurante.
  */
 export function asRestaurant(standard: string, restaurant: string) {
-  return business.theme === "salvia" ? restaurant : standard;
+  return business.theme === "salvia" || business.theme === "barra"
+    ? restaurant
+    : standard;
 }

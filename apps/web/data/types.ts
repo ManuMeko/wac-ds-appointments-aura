@@ -3,7 +3,7 @@
  * Aura, Motorline y Salvia cumplen el mismo tipo.
  */
 
-export type DemoId = "aura" | "taller" | "salvia" | "halden" | "grava" | "defiendeme";
+export type DemoId = "aura" | "taller" | "salvia" | "halden" | "grava" | "defiendeme" | "barra";
 
 export type NavigationItem = {
   label: string;

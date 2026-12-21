@@ -29,7 +29,8 @@ function subscribeHeaderChrome(onChange: () => void) {
     business.theme !== "salvia" &&
     business.theme !== "halden" &&
     business.theme !== "grava" &&
-    business.theme !== "defiendeme"
+    business.theme !== "defiendeme" &&
+    business.theme !== "barra"
   ) {
     return () => {};
   }
@@ -83,7 +84,8 @@ function readHeaderChrome(): HeaderChrome {
     business.theme !== "salvia" &&
     business.theme !== "halden" &&
     business.theme !== "grava" &&
-    business.theme !== "defiendeme"
+    business.theme !== "defiendeme" &&
+    business.theme !== "barra"
   ) {
     return AURA_REST;
   }
@@ -131,7 +133,8 @@ function getHeaderChromeServerSnapshot(overSequence: boolean): HeaderChrome {
     business.theme === "salvia" ||
     business.theme === "halden" ||
     business.theme === "grava" ||
-    business.theme === "defiendeme"
+    business.theme === "defiendeme" ||
+    business.theme === "barra"
   ) {
     return overSequence ? VIDEO_TOP_CHROME : AURA_REST;
   }
@@ -204,6 +207,9 @@ function businessAccessClass(aura: boolean, onVideo: boolean, mobile = false) {
     if (business.theme === "defiendeme") {
       return `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#162C46] bg-[#FAF8F4] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0E1B2A] transition-colors duration-200 hover:bg-[#F2EFE9] ${focus} focus-visible:outline-[#162C46]`;
     }
+    if (business.theme === "barra") {
+      return `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#1B4336] bg-[#F3E7D3] text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1A140F] transition-colors duration-200 hover:bg-[#EFE4D2] ${focus} focus-visible:outline-[#1B4336]`;
+    }
     return `mt-3 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#f97316] bg-[#1c1917] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#fff7ed] transition-colors duration-200 hover:bg-[#292524] ${focus} focus-visible:outline-[#f97316]`;
   }
 
@@ -250,6 +256,14 @@ function businessAccessClass(aura: boolean, onVideo: boolean, mobile = false) {
     return `${base} border-[#162C46]/35 bg-[#FAF8F4]/85 text-[#0E1B2A] hover:bg-[#F2EFE9] ${focus} focus-visible:outline-[#162C46]`;
   }
 
+  if (business.theme === "barra" && onVideo) {
+    return `${base} border-[#F7F1E6]/45 bg-[#10261F]/55 text-[#F7F1E6] hover:bg-[#10261F]/75 ${focus} focus-visible:outline-[#F7F1E6]`;
+  }
+
+  if (business.theme === "barra") {
+    return `${base} border-[#1B4336]/35 bg-[#F3E7D3]/85 text-[#1A140F] hover:bg-[#EFE4D2] ${focus} focus-visible:outline-[#1B4336]`;
+  }
+
   if (onVideo) {
     return `${base} border-white/35 bg-black/65 text-white hover:border-[#f97316] hover:text-[#ffedd5] ${focus} focus-visible:outline-[#f97316]`;
   }
@@ -289,7 +303,9 @@ export function SiteHeader({
   const onVideo = chrome.onVideo;
   const aura = business.theme === "aura";
   const auraOnVideo = aura && onVideo;
-  const reserveHeader = (aura || business.theme === "salvia") && pathname !== "/";
+  const reserveHeader =
+    (aura || business.theme === "salvia" || business.theme === "barra") &&
+    pathname !== "/";
   const businessAccessLabel =
     business.theme === "defiendeme" ? "Acceso despacho" : "Acceso negocio";
 

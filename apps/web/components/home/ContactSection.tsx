@@ -338,11 +338,17 @@ export function ContactSection() {
 
                   <a
                     href={
-                      business.theme === "defiendeme" ? "/reservar" : whatsappHref
+                      business.theme === "defiendeme" || business.theme === "barra"
+                        ? "/reservar"
+                        : whatsappHref
                     }
-                    target={business.theme === "defiendeme" ? undefined : "_blank"}
+                    target={
+                      business.theme === "defiendeme" || business.theme === "barra"
+                        ? undefined
+                        : "_blank"
+                    }
                     rel={
-                      business.theme === "defiendeme"
+                      business.theme === "defiendeme" || business.theme === "barra"
                         ? undefined
                         : "noopener noreferrer"
                     }

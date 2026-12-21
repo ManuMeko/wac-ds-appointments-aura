@@ -148,7 +148,9 @@ const salviaNavigation: NavigationItem[] = [
 ];
 
 const navigationItems =
-  business.theme === "salvia" ? salviaNavigation : standardNavigation;
+  business.theme === "salvia" || business.theme === "barra"
+    ? salviaNavigation
+    : standardNavigation;
 
 /* =========================================================
    PATH
@@ -513,7 +515,9 @@ export default function BusinessLayout({
               ? "business-login min-h-screen bg-[#F7F4EE] text-[#1C1B18]"
               : business.theme === "defiendeme"
                 ? "business-login min-h-screen bg-[#FAF8F4] text-[#0E1B2A]"
-                : "business-login min-h-screen bg-[#f3ebe3] text-[#2b2521]"
+                : business.theme === "barra"
+                  ? "business-login min-h-screen bg-[#F3E7D3] text-[#1A140F]"
+                  : "business-login min-h-screen bg-[#f3ebe3] text-[#2b2521]"
         }
       >
         {children}
@@ -683,7 +687,7 @@ export default function BusinessLayout({
                 className="min-w-0"
               >
                 <div className="text-[13px] font-semibold uppercase tracking-[0.12em] text-[#5e534b]">
-                  {asRestaurant("Espacio Business", "Salvia")}
+                  {asRestaurant("Espacio Business", business.brand.shortName)}
                 </div>
 
                 <div className="mt-0.5 truncate text-base font-semibold text-[#241f1b]">

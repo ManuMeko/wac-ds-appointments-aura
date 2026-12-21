@@ -1,4 +1,4 @@
-# Development reset for aura-studio, motorline-taller, clinica-halden, grava and defiendeme-abogados.
+# Development reset for aura-studio, motorline-taller, clinica-halden, grava, defiendeme-abogados and barra.
 # Asks for RESET, dumps the database, deletes demo customers,
 # appointments and reminders, then applies the five seeds.
 # Does not create users or passwords. Does not run by itself.
@@ -13,10 +13,10 @@ $database = "wac_ds_appointments"
 $dbUser = "wacds"
 
 Write-Host ""
-Write-Host "Reset de desarrollo de aura-studio, motorline-taller, clinica-halden, grava y defiendeme-abogados."
+Write-Host "Reset de desarrollo de aura-studio, motorline-taller, clinica-halden, grava, defiendeme-abogados y barra."
 Write-Host "1. pg_dump en infra/seed/backups/"
-Write-Host "2. Borra clientes, citas y recordatorios de esos cinco negocios."
-Write-Host "3. Aplica 01-aura-studio.sql, 02-motorline-taller.sql, 03-clinica-halden.sql, 04-grava.sql y 05-defiendeme-abogados.sql."
+Write-Host "2. Borra clientes, citas y recordatorios de esos seis negocios."
+Write-Host "3. Aplica 01-aura-studio.sql, 02-motorline-taller.sql, 03-clinica-halden.sql, 04-grava.sql, 05-defiendeme-abogados.sql y 06-barra.sql."
 Write-Host "No toca usuarios ni contrasenas."
 Write-Host "Los enlaces de gestion de esas citas desaparecen con la cita."
 Write-Host ""
@@ -68,17 +68,17 @@ DELETE FROM appointment_reminders AS ar
 USING appointments AS a, businesses AS b
 WHERE ar.appointment_id = a.id
   AND a.business_id = b.id
-  AND b.slug IN ('aura-studio', 'motorline-taller', 'clinica-halden', 'grava', 'defiendeme-abogados');
+  AND b.slug IN ('aura-studio', 'motorline-taller', 'clinica-halden', 'grava', 'defiendeme-abogados', 'barra');
 
 DELETE FROM appointments AS a
 USING businesses AS b
 WHERE a.business_id = b.id
-  AND b.slug IN ('aura-studio', 'motorline-taller', 'clinica-halden', 'grava', 'defiendeme-abogados');
+  AND b.slug IN ('aura-studio', 'motorline-taller', 'clinica-halden', 'grava', 'defiendeme-abogados', 'barra');
 
 DELETE FROM customers AS c
 USING businesses AS b
 WHERE c.business_id = b.id
-  AND b.slug IN ('aura-studio', 'motorline-taller', 'clinica-halden', 'grava', 'defiendeme-abogados');
+  AND b.slug IN ('aura-studio', 'motorline-taller', 'clinica-halden', 'grava', 'defiendeme-abogados', 'barra');
 COMMIT;
 "@
 
@@ -88,7 +88,7 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-foreach ($name in @("01-aura-studio.sql", "02-motorline-taller.sql", "03-clinica-halden.sql", "04-grava.sql", "05-defiendeme-abogados.sql")) {
+foreach ($name in @("01-aura-studio.sql", "02-motorline-taller.sql", "03-clinica-halden.sql", "04-grava.sql", "05-defiendeme-abogados.sql", "06-barra.sql")) {
     $local = Join-Path $PSScriptRoot $name
     $remote = "/tmp/$name"
     docker cp $local "${container}:${remote}"

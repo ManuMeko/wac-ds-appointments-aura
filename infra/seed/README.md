@@ -21,13 +21,16 @@ docker exec wac-ds-appointments-postgres psql -U wacds -d wac_ds_appointments -v
 
 docker cp .\infra\seed\05-defiendeme-abogados.sql wac-ds-appointments-postgres:/tmp/05-defiendeme-abogados.sql
 docker exec wac-ds-appointments-postgres psql -U wacds -d wac_ds_appointments -v ON_ERROR_STOP=1 -f /tmp/05-defiendeme-abogados.sql
+
+docker cp .\infra\seed\06-barra.sql wac-ds-appointments-postgres:/tmp/06-barra.sql
+docker exec wac-ds-appointments-postgres psql -U wacds -d wac_ds_appointments -v ON_ERROR_STOP=1 -f /tmp/06-barra.sql
 ```
 
-`03-clinica-halden.sql` carga el slug `clinica-halden`. `04-grava.sql` carga el slug `grava`. `05-defiendeme-abogados.sql` carga el slug `defiendeme-abogados`. Los tres dejan el precio en 0 y no insertan clientes ni citas. La web pública no muestra ese importe.
+`03-clinica-halden.sql` carga el slug `clinica-halden`. `04-grava.sql` carga el slug `grava`. `05-defiendeme-abogados.sql` carga el slug `defiendeme-abogados`. `06-barra.sql` carga el slug `barra`. Los cuatro dejan el precio en 0 y no insertan clientes ni citas. La web pública no muestra ese importe.
 
 ## Reset
 
-`infra/seed/reset-dev.ps1` pide escribir `RESET`. Si la confirmación no coincide, no hace nada. Después guarda un `pg_dump` en `infra/seed/backups/` (ignorado en git), borra solo clientes, citas y recordatorios de `aura-studio`, `motorline-taller`, `clinica-halden`, `grava` y `defiendeme-abogados`, y aplica los cinco seeds. No lo lances desde un entorno que no sea el de desarrollo local.
+`infra/seed/reset-dev.ps1` pide escribir `RESET`. Si la confirmación no coincide, no hace nada. Después guarda un `pg_dump` en `infra/seed/backups/` (ignorado en git), borra solo clientes, citas y recordatorios de `aura-studio`, `motorline-taller`, `clinica-halden`, `grava`, `defiendeme-abogados` y `barra`, y aplica los seis seeds. No lo lances desde un entorno que no sea el de desarrollo local.
 
 ```powershell
 powershell -NoProfile -File .\infra\seed\reset-dev.ps1

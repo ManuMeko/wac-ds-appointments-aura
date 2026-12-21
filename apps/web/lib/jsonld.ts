@@ -12,6 +12,15 @@ const WEEKDAYS = [
 
 const DAY_RANGES: Record<string, readonly string[]> = {
   "Lunes — Viernes": WEEKDAYS,
+  "Lunes — Domingo": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ],
   Sábado: ["Saturday"],
   Domingo: ["Sunday"],
 };

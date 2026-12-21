@@ -159,6 +159,23 @@ services:
       retries: 12
       start_period: 20s
 
+  web-barra:
+    image: wac-ds-web:barra
+    build:
+      context: ../apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_DEMO: barra
+        NEXT_PUBLIC_API_URL: https://${API_DOMAIN}
+        NEXT_PUBLIC_SITE_URL: https://${BARRA_DOMAIN}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
   caddy:
     image: caddy:2
     restart: unless-stopped
@@ -169,6 +186,7 @@ services:
       HALDEN_DOMAIN: ${HALDEN_DOMAIN}
       GRAVA_DOMAIN: ${GRAVA_DOMAIN}
       DEFIENDEME_DOMAIN: ${DEFIENDEME_DOMAIN}
+      BARRA_DOMAIN: ${BARRA_DOMAIN}
       API_DOMAIN: ${API_DOMAIN}
       ACME_EMAIL: ${ACME_EMAIL}
     ports:
@@ -192,6 +210,8 @@ services:
       web-grava:
         condition: service_healthy
       web-defiendeme:
+        condition: service_healthy
+      web-barra:
         condition: service_healthy
 
 volumes:
