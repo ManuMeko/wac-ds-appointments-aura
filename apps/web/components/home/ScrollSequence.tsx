@@ -22,10 +22,24 @@ import type {
   Stat,
 } from "@/data/types";
 import { ArrowIcon } from "@/components/ui/ArrowIcon";
+import {
+  HERO_IDLE_CAMERA_REST,
+  applyHeroIdleCamera,
+  clearHeroIdleCamera,
+  filmProgressFromIdle,
+  heroIdleCameraAtRest,
+  heroOpeningAtRest,
+  idleBreathProgress,
+  idleCamera,
+  idlePriorityIndexes,
+  idleRelease,
+  mixIdleCamera,
+} from "@/lib/heroIdle";
 
 /* =========================================================
    WAC DS · MODEL 01 · APPOINTMENTS
-   Hero de fotogramas. El scroll avanza el lienzo.
+   Hero de fotogramas. En reposo la película respira;
+   el scroll toma el control sin saltos.
    Aura, si trae vídeo, mantiene el bucle.
 ========================================================= */
 
@@ -408,6 +422,7 @@ export function ScrollSequence({
   const imagesRef = useRef<Array<HTMLImageElement | null>>([]);
   const statusRef = useRef<FrameStatus[]>([]);
   const progressRef = useRef(0);
+  const filmProgressRef = useRef(0);
   const paintRef = useRef<() => void>(() => {});
   const chapterRef = useRef(0);
   const [chapter, setChapter] = useState(0);
@@ -483,7 +498,7 @@ export function ScrollSequence({
 
       const canvas = canvasRef.current;
       if (canvas) {
-        const progress = reducedMotion ? 0 : progressRef.current;
+        const progress = reducedMotion ? 0 : filmProgressRef.current;
         paintCanvasFrame(
           canvas,
           imagesRef.current,
@@ -491,6 +506,7 @@ export function ScrollSequence({
           progress,
           sequence.frameCount,
           neutralFill(section, Boolean(lead)),
+          !reducedMotion,
         );
         if (!loopFilm) {
           const drawn = imageForFrame(
@@ -525,6 +541,13 @@ export function ScrollSequence({
     let rafId = 0;
     let scheduled = false;
     let leaveTimer = 0;
+    let idleRaf = 0;
+    let idleElapsed = 0;
+    let idleLast = 0;
+    let frozenIdle = 0;
+    let frozenCamera = HERO_IDLE_CAMERA_REST;
+    let idleLive = false;
+    filmProgressRef.current = 0;
 
     const publishChapter = (next: number) => {
       if (next === chapterRef.current) return;
@@ -539,16 +562,101 @@ export function ScrollSequence({
       }, 280);
     };
 
+    const stopIdle = () => {
+      idleLive = false;
+      if (!idleRaf) return;
+      cancelAnimationFrame(idleRaf);
+      idleRaf = 0;
+      idleLast = 0;
+    };
+
+    const startIdle = () => {
+      if (reducedMotion || idleRaf || document.hidden) return;
+      idleLast = 0;
+      idleLive = true;
+      idleRaf = requestAnimationFrame(tickIdle);
+    };
+
+    const restIdle = (stage: HTMLDivElement, scrollP: number) => {
+      idleLive = false;
+      idleElapsed = 0;
+      frozenIdle = 0;
+      frozenCamera = HERO_IDLE_CAMERA_REST;
+      filmProgressRef.current = scrollP;
+      applyHeroIdleCamera(stage, HERO_IDLE_CAMERA_REST);
+      idleLast = 0;
+    };
+
+    const tickIdle = (now: number) => {
+      idleRaf = 0;
+      const section = sectionRef.current;
+      const stage = stageRef.current;
+      if (!section || !stage || reducedMotion) {
+        idleLive = false;
+        return;
+      }
+
+      if (document.hidden) {
+        idleLive = false;
+        idleLast = 0;
+        return;
+      }
+
+      const dt = idleLast ? Math.min(48, now - idleLast) : 16;
+      idleLast = now;
+      const scrollP = progressRef.current;
+      const rest = heroOpeningAtRest(section, scrollP);
+
+      if (rest) {
+        idleLive = true;
+        idleElapsed += dt;
+        frozenIdle = scrubFrames ? idleBreathProgress(idleElapsed) : 0;
+        frozenCamera = idleCamera(idleElapsed, loopFilm ? 0.82 : 1);
+        filmProgressRef.current = frozenIdle;
+        applyHeroIdleCamera(stage, frozenCamera);
+        paint();
+        idleRaf = requestAnimationFrame(tickIdle);
+        return;
+      }
+
+      const handingOff =
+        frozenIdle > 0.0004 || !heroIdleCameraAtRest(frozenCamera);
+      if (!handingOff) {
+        restIdle(stage, scrollP);
+        paint();
+        return;
+      }
+
+      idleLive = true;
+      const release = idleRelease(scrollP, frozenIdle);
+      filmProgressRef.current = scrubFrames
+        ? filmProgressFromIdle(scrollP, frozenIdle)
+        : scrollP;
+      applyHeroIdleCamera(stage, mixIdleCamera(frozenCamera, release));
+      paint();
+
+      if (release < 0.999 && window.scrollY < window.innerHeight * 1.35) {
+        idleRaf = requestAnimationFrame(tickIdle);
+        return;
+      }
+
+      restIdle(stage, scrollP);
+    };
+
     const updateFromScroll = () => {
       const section = sectionRef.current;
       progressRef.current =
         reducedMotion || !section ? 0 : readProgress(section, holdVh);
+      if (reducedMotion || !idleLive) {
+        filmProgressRef.current = progressRef.current;
+      }
       if (!reducedMotion && overlays.length > 0) {
         publishChapter(
           chapterIndex(progressRef.current, overlays.length, chapterRef.current),
         );
       }
       paint();
+      if (!reducedMotion && (idleLive || window.scrollY <= 3)) startIdle();
     };
 
     const onScroll = () => {
@@ -558,6 +666,14 @@ export function ScrollSequence({
         scheduled = false;
         updateFromScroll();
       });
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        stopIdle();
+        return;
+      }
+      startIdle();
     };
 
     onScroll();
@@ -576,6 +692,8 @@ export function ScrollSequence({
       });
     }
     window.addEventListener("resize", onScroll, { passive: true });
+    document.addEventListener("visibilitychange", onVisibility);
+    if (!reducedMotion) startIdle();
 
     let pixelRatioQuery = window.matchMedia(
       `(resolution: ${window.devicePixelRatio || 1}dppx)`,
@@ -592,13 +710,17 @@ export function ScrollSequence({
 
     return () => {
       cancelAnimationFrame(rafId);
+      stopIdle();
       window.clearTimeout(leaveTimer);
       paintRef.current = () => {};
       observer.disconnect();
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", onScroll);
+      document.removeEventListener("visibilitychange", onVisibility);
       pixelRatioQuery.removeEventListener("change", onPixelRatio);
+      const stageNode = stageRef.current;
+      if (stageNode) clearHeroIdleCamera(stageNode);
     };
   }, [
     backdrop,
@@ -607,6 +729,7 @@ export function ScrollSequence({
     loopFilm,
     overlays,
     reducedMotion,
+    scrubFrames,
     sequence.frameCount,
   ]);
 
@@ -677,6 +800,7 @@ export function ScrollSequence({
         statuses,
         stride: reducedMotion || backdrop ? 1 : strideForViewport(count),
         eagerFirst: !backdrop,
+        priorityIndexes: backdrop ? [] : idlePriorityIndexes(count),
         onUpdate: () => paintRef.current(),
       });
     };

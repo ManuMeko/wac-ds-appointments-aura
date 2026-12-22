@@ -80,6 +80,7 @@ export function paintCanvasFrame(
   progress: number,
   frameCount: number,
   fill: string,
+  blend = false,
 ) {
   const context = canvas.getContext("2d");
   if (!context) return;
@@ -104,9 +105,31 @@ export function paintCanvasFrame(
   context.fillStyle = fill;
   context.fillRect(0, 0, cssWidth, cssHeight);
 
-  const frameIndex = frameIndexForProgress(progress, frameCount);
-  const image = imageForFrame(images, statuses, frameIndex);
+  const count = Math.max(1, Math.floor(frameCount));
+  const clamped = Math.min(1, Math.max(0, progress));
+
+  if (!blend || count < 2) {
+    const frameIndex = frameIndexForProgress(clamped, count);
+    const image = imageForFrame(images, statuses, frameIndex);
+    if (image) drawCover(context, image, cssWidth, cssHeight);
+    return;
+  }
+
+  const exact = clamped * (count - 1);
+  const index = Math.min(count - 1, Math.max(0, Math.floor(exact)));
+  const nextIndex = Math.min(count - 1, index + 1);
+  const mix = exact - index;
+  const image = imageForFrame(images, statuses, index);
   if (image) drawCover(context, image, cssWidth, cssHeight);
+
+  if (mix <= 0.002 || nextIndex === index) return;
+
+  const next = readyImageAt(images, statuses, nextIndex);
+  if (!next || next === image) return;
+
+  context.globalAlpha = mix;
+  drawCover(context, next, cssWidth, cssHeight);
+  context.globalAlpha = 1;
 }
 
 type LoadOptions = {

@@ -113,7 +113,7 @@ export function HeroSection({ showImage }: { showImage: boolean }) {
               unoptimized={business.assets.hero.endsWith(".svg")}
               quality={92}
               sizes="(min-width: 1280px) 620px, (min-width: 1024px) 48vw, 100vw"
-              className="object-cover object-center"
+              className="hero-still-live object-cover object-center"
             />
             ) : null}
 
@@ -174,7 +174,7 @@ export function HeroSection({ showImage }: { showImage: boolean }) {
               unoptimized={business.assets.hero.endsWith(".svg")}
               quality={90}
               sizes="(max-width: 1023px) 100vw"
-              className="object-cover object-center"
+              className="hero-still-live object-cover object-center"
             />
             ) : null}
 

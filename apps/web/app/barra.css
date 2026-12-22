@@ -382,11 +382,17 @@ a.biz-access-barra:hover {
 }
 
 @keyframes barra-hero-drift {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.01);
   }
-  to {
-    transform: translate3d(-1.4%, -1.1%, 0) scale(1.08);
+  36% {
+    transform: translate3d(-0.78%, -0.52%, 0) scale(1.044);
+  }
+  70% {
+    transform: translate3d(0.34%, -0.3%, 0) scale(1.026);
+  }
+  100% {
+    transform: translate3d(-0.4%, 0.2%, 0) scale(1.05);
   }
 }
 
@@ -437,7 +443,10 @@ a.biz-access-barra:hover {
 }
 
 [data-theme="barra"] .barra-hero-photo {
-  animation: barra-hero-drift 22s ease-in-out infinite alternate;
+  transform-origin: 50% 42%;
+  animation: barra-hero-drift 32s ease-in-out infinite alternate;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 [data-theme="barra"] .barra-sheet {
