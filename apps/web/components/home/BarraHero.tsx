@@ -7,69 +7,11 @@ import { usePrefersReducedMotion } from "@/components/sequence/useFrameSequence"
 import { business } from "@/config/business";
 import { barraHeroImage } from "@/data/barra";
 
-export function BarraHero() {
+export function BarraHeroOverlay() {
   const { hero } = business;
-  const stageRef = useRef<HTMLDivElement>(null);
-  const reduced = usePrefersReducedMotion();
-
-  useEffect(() => {
-    if (reduced) return;
-    const stage = stageRef.current;
-    if (!stage) return;
-
-    let raf = 0;
-    let current = 0;
-
-    const tick = () => {
-      const target = Math.min(Math.max(window.scrollY, 0) * 0.12, 48);
-      current += (target - current) * 0.08;
-      if (Math.abs(target - current) < 0.05) {
-        current = target;
-        stage.style.transform = `translate3d(0, ${current.toFixed(2)}px, 0)`;
-        raf = 0;
-        return;
-      }
-      stage.style.transform = `translate3d(0, ${current.toFixed(2)}px, 0)`;
-      raf = requestAnimationFrame(tick);
-    };
-
-    const onScroll = () => {
-      if (raf) return;
-      raf = requestAnimationFrame(tick);
-    };
-
-    tick();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      stage.style.transform = "";
-    };
-  }, [reduced]);
 
   return (
-    <section
-      id="inicio"
-      data-scroll-sequence=""
-      data-header-ink="light"
-      className="relative isolate min-h-[100svh] bg-[#10261F] text-[#F7F1E6]"
-    >
-      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-        <div ref={stageRef} className="barra-hero-parallax absolute -inset-[16%]">
-          <div className="barra-hero-photo absolute inset-[-8%]">
-            <Image
-              src={barraHeroImage}
-              alt=""
-              fill
-              priority
-              quality={90}
-              sizes="100vw"
-              className="object-cover object-[center_18%]"
-            />
-          </div>
-        </div>
-      </div>
-
+    <div className="barra-hero-overlay absolute inset-0">
       <div
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(8,22,18,0.55)_0%,rgba(10,28,22,0.18)_32%,rgba(10,24,18,0.28)_58%,rgba(8,18,14,0.88)_100%)]"
         aria-hidden="true"
@@ -83,7 +25,7 @@ export function BarraHero() {
         aria-hidden="true"
       />
 
-      <div className="relative z-[1] mx-auto grid min-h-[100svh] w-full max-w-[1440px] items-end gap-8 px-5 pt-32 pb-28 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14 lg:px-12 lg:pb-32 xl:px-16">
+      <div className="relative z-[1] mx-auto grid h-full w-full max-w-[1440px] items-end gap-8 px-5 pt-32 pb-28 sm:px-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14 lg:px-12 lg:pb-32 xl:px-16">
         <div className="max-w-[40rem]">
           <p
             className="barra-rise text-[11px] font-medium uppercase tracking-[0.32em] text-[#E4C98A]"
@@ -156,7 +98,8 @@ export function BarraHero() {
 
       <a
         href="#carta"
-        className="barra-rise absolute bottom-24 left-1/2 z-[2] flex -translate-x-1/2 flex-col items-center gap-3 text-[#F7F1E6]/85"
+        data-scroll-hint=""
+        className="barra-rise absolute bottom-24 left-1/2 z-[2] flex -translate-x-1/2 flex-col items-center gap-3 text-[#F7F1E6]/85 transition-opacity duration-300"
         style={{ animationDelay: "860ms" }}
         aria-label="Bajar a la carta"
       >
@@ -167,6 +110,85 @@ export function BarraHero() {
           <span className="barra-scroll-cue absolute inset-x-0 top-0 h-5 bg-[#F7F1E6]" />
         </span>
       </a>
+    </div>
+  );
+}
+
+export function BarraHero({ stillSrc }: { stillSrc?: string }) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const reduced = usePrefersReducedMotion();
+  const still = stillSrc;
+
+  useEffect(() => {
+    if (reduced || still) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    let raf = 0;
+    let current = 0;
+
+    const tick = () => {
+      const target = Math.min(Math.max(window.scrollY, 0) * 0.12, 48);
+      current += (target - current) * 0.08;
+      if (Math.abs(target - current) < 0.05) {
+        current = target;
+        stage.style.transform = `translate3d(0, ${current.toFixed(2)}px, 0)`;
+        raf = 0;
+        return;
+      }
+      stage.style.transform = `translate3d(0, ${current.toFixed(2)}px, 0)`;
+      raf = requestAnimationFrame(tick);
+    };
+
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(tick);
+    };
+
+    tick();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      stage.style.transform = "";
+    };
+  }, [reduced, still]);
+
+  return (
+    <section
+      id="inicio"
+      data-scroll-sequence=""
+      data-header-ink="light"
+      className="relative isolate min-h-[100svh] bg-[#10261F] text-[#F7F1E6]"
+    >
+      <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div ref={stageRef} className="barra-hero-parallax absolute -inset-[16%]">
+          <div className="barra-hero-photo absolute inset-[-8%]">
+            {still ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={still}
+                alt=""
+                fetchPriority="high"
+                decoding="async"
+                className="h-full w-full object-cover object-[center_18%]"
+              />
+            ) : (
+              <Image
+                src={barraHeroImage}
+                alt=""
+                fill
+                priority
+                quality={90}
+                sizes="100vw"
+                className="object-cover object-[center_18%]"
+              />
+            )}
+          </div>
+        </div>
+      </div>
+
+      <BarraHeroOverlay />
     </section>
   );
 }

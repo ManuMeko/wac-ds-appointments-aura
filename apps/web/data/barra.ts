@@ -559,6 +559,18 @@ export const barraConfig: DemoConfig = {
     secondaryCta: { label: "Ver la carta", href: "#carta" },
   },
 
+  /**
+   * 120 fotogramas. El scroll mueve el lienzo, como Salvia.
+   * Si falta frame_0001.webp, la home mantiene el hero fotográfico.
+   */
+  scrollSequence: {
+    basePath: "/images/barra/sequence",
+    frameCount: 120,
+    fileExtension: "webp",
+    heightVh: 360,
+    holdVh: 12,
+  },
+
   stats: [
     { value: "12", label: "Mesas" },
     { value: "1", label: "Caña bien tirada" },

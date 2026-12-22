@@ -16,8 +16,8 @@ import { SalviaExperience } from "@/components/home/SalviaExperience";
 import { SalviaMenu } from "@/components/home/SalviaMenu";
 import { SalviaOpening } from "@/components/home/SalviaOpening";
 import { SalviaTeam } from "@/components/home/SalviaTeam";
-import { BarraHero } from "@/components/home/BarraHero";
 import { BarraHoy } from "@/components/home/BarraHoy";
+import { BarraOpening } from "@/components/home/BarraOpening";
 import { BarraMenu } from "@/components/home/BarraMenu";
 import { BarraTeam } from "@/components/home/BarraTeam";
 import { ScrollSequence } from "@/components/home/ScrollSequence";
@@ -98,12 +98,22 @@ export default function Home() {
   }
 
   if (business.theme === "barra") {
+    const sequence = business.scrollSequence;
+    const framesReady = scrollSequenceReady(sequence);
+    const firstFrame =
+      framesReady && sequence
+        ? `${sequence.basePath.replace(/\/$/, "")}/frame_0001.${sequence.fileExtension}`
+        : null;
+
     return (
       <div className="barra-home min-h-screen overflow-x-hidden bg-(--canvas) text-(--ink)">
         <JsonLd />
+        {firstFrame ? (
+          <link rel="preload" as="image" href={firstFrame} fetchPriority="high" />
+        ) : null}
         <SiteHeader overSequence />
         <main>
-          <BarraHero />
+          <BarraOpening ready={framesReady} sequence={sequence} />
           <BarraMenu />
           <BarraHoy />
           <BarraTeam />

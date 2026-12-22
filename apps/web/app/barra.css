@@ -442,6 +442,15 @@ a.biz-access-barra:hover {
   will-change: transform;
 }
 
+[data-theme="barra"] [data-scroll-sequence] .hero-film-still,
+[data-theme="barra"] [data-scroll-sequence] .hero-film-media {
+  object-position: center 18%;
+}
+
+[data-theme="barra"] .barra-hero-overlay {
+  color: #f7f1e6;
+}
+
 [data-theme="barra"] .barra-hero-photo {
   transform-origin: 50% 42%;
   animation: barra-hero-drift 32s ease-in-out infinite alternate;

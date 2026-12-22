@@ -188,7 +188,8 @@ export function loadFrameSequence({
 
       const image = new Image();
       image.decoding = "async";
-      image.fetchPriority = index === 0 && eagerFirst ? "high" : "low";
+      image.fetchPriority =
+        eagerFirst && (index === 0 || include.has(index)) ? "high" : "low";
 
       const settle = (status: FrameStatus) => {
         if (!cancelled) {

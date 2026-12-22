@@ -31,6 +31,7 @@ import {
   heroOpeningAtRest,
   idleBreathProgress,
   idleCamera,
+  idleLoadedCeiling,
   idlePriorityIndexes,
   idleRelease,
   mixIdleCamera,
@@ -38,8 +39,8 @@ import {
 
 /* =========================================================
    WAC DS · MODEL 01 · APPOINTMENTS
-   Hero de fotogramas. En reposo la película respira;
-   el scroll toma el control sin saltos.
+   Hero de fotogramas. En reposo recorre el primer tramo
+   de la película; el scroll toma el control sin saltos.
    Aura, si trae vídeo, mantiene el bucle.
 ========================================================= */
 
@@ -609,9 +610,23 @@ export function ScrollSequence({
 
       if (rest) {
         idleLive = true;
-        idleElapsed += dt;
-        frozenIdle = scrubFrames ? idleBreathProgress(idleElapsed) : 0;
-        frozenCamera = idleCamera(idleElapsed, loopFilm ? 0.82 : 1);
+        const nextElapsed = idleElapsed + dt;
+        const wanted = scrubFrames
+          ? idleBreathProgress(nextElapsed, sequence.frameCount)
+          : 0;
+        const ceiling = scrubFrames
+          ? idleLoadedCeiling(statusRef.current, sequence.frameCount)
+          : 0;
+        if (!scrubFrames || wanted <= ceiling + 0.0008) {
+          idleElapsed = nextElapsed;
+        }
+        frozenIdle = scrubFrames ? Math.min(wanted, ceiling) : 0;
+        frozenCamera = idleCamera(
+          idleElapsed,
+          loopFilm ? 0.82 : 1,
+          frozenIdle,
+          scrubFrames ? undefined : 0,
+        );
         filmProgressRef.current = frozenIdle;
         applyHeroIdleCamera(stage, frozenCamera);
         paint();

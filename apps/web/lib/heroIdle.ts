@@ -4,10 +4,14 @@
 ========================================================= */
 
 export const HERO_REST_SCROLL_PX = 3;
-/** Respiración lenta sobre el primer tramo de la película. */
-export const HERO_IDLE_BREATH_MS = 16800;
-export const HERO_IDLE_PROGRESS_MAX = 0.052;
-export const HERO_IDLE_CATCH_MIN = 0.092;
+/** Cadencia del recorrido en reposo: ida y vuelta a ~15 fps. */
+export const HERO_IDLE_FPS = 15;
+/** Primer tramo de la película mientras el hero está quieto. */
+export const HERO_IDLE_PROGRESS_MAX = 0.38;
+export const HERO_IDLE_CATCH_MIN = 0.08;
+/** Fotogramas mínimos a precargar para que el idle arranque al instante. */
+export const HERO_IDLE_PRELOAD_FRAMES = 45;
+export const HERO_IDLE_SCALE_MAX = 1.035;
 
 export type HeroIdleCamera = {
   scale: number;
@@ -39,13 +43,48 @@ export function heroOpeningAtRest(
   return Math.abs(section.getBoundingClientRect().top) < HERO_REST_SCROLL_PX;
 }
 
-export function idleBreathProgress(
-  elapsedMs: number,
+export function idleSpanFrames(
+  frameCount: number,
   max = HERO_IDLE_PROGRESS_MAX,
 ) {
-  const phase = (elapsedMs / HERO_IDLE_BREATH_MS) * Math.PI * 2;
+  const count = Math.max(1, Math.floor(frameCount));
+  return Math.max(1, Math.round(clamp01(max) * Math.max(0, count - 1)));
+}
+
+export function idleOneWayMs(
+  frameCount: number,
+  fps = HERO_IDLE_FPS,
+  max = HERO_IDLE_PROGRESS_MAX,
+) {
+  return (idleSpanFrames(frameCount, max) / Math.max(1, fps)) * 1000;
+}
+
+/**
+ * Ping-pong con coseno: velocidad nula en los extremos y ~15 fps
+ * de media sobre el primer 38 % de la secuencia.
+ */
+export function idleBreathProgress(
+  elapsedMs: number,
+  frameCount: number,
+  max = HERO_IDLE_PROGRESS_MAX,
+) {
+  const oneWay = Math.max(1, idleOneWayMs(frameCount, HERO_IDLE_FPS, max));
+  const phase = (elapsedMs / oneWay) * Math.PI;
   const wave = 0.5 - 0.5 * Math.cos(phase);
   return wave * max;
+}
+
+/** Hasta dónde se puede pintar sin saltar un fotograma aún pendiente. */
+export function idleLoadedCeiling(
+  statuses: readonly string[],
+  frameCount: number,
+) {
+  const count = Math.max(1, Math.floor(frameCount));
+  const limit = Math.min(count - 1, Math.max(0, statuses.length - 1));
+  let last = 0;
+  while (last < limit && statuses[last + 1] === "ready") last += 1;
+  if (statuses[0] !== "ready") return 0;
+  return last / Math.max(1, count - 1);
 }
 
 export function idleCatchWindow(idleProgress: number) {
@@ -69,18 +108,23 @@ export function idleRelease(scrollProgress: number, idleProgress: number) {
   return smoothstep(scrollProgress / idleCatchWindow(idleProgress));
 }
 
-export function idleCamera(elapsedMs: number, amount = 1): HeroIdleCamera {
-  const t = elapsedMs / 1000;
+export function idleCamera(
+  elapsedMs: number,
+  amount = 1,
+  filmProgress = 0,
+  max = HERO_IDLE_PROGRESS_MAX,
+): HeroIdleCamera {
   const a = Math.max(0, amount);
+  const filmed = max > 0.0001;
+  const travel = filmed
+    ? clamp01(filmProgress / max)
+    : 0.5 - 0.5 * Math.cos((elapsedMs / 6400) * Math.PI);
+  const ease = smoothstep(travel);
+  const t = elapsedMs / 1000;
   return {
-    scale:
-      1 +
-      a *
-        (0.01 +
-          0.009 * (0.5 + 0.5 * Math.sin(t * 0.33)) +
-          0.004 * Math.sin(t * 0.17 + 0.6)),
-    x: a * (0.26 * Math.sin(t * 0.19) + 0.11 * Math.sin(t * 0.41 + 0.4)),
-    y: a * (0.16 * Math.sin(t * 0.15 + 0.9) + 0.09 * Math.cos(t * 0.29)),
+    scale: 1 + a * (HERO_IDLE_SCALE_MAX - 1) * ease,
+    x: a * (-0.38 * ease + 0.07 * Math.sin(t * 0.21)),
+    y: a * (-0.22 * ease + 0.05 * Math.cos(t * 0.17 + 0.4)),
   };
 }
 
@@ -121,6 +165,13 @@ export function clearHeroIdleCamera(stage: HTMLElement) {
 
 export function idlePriorityIndexes(frameCount: number) {
   const count = Math.max(0, Math.floor(frameCount));
-  const last = Math.min(count - 1, Math.max(8, Math.ceil(count * 0.08)));
+  if (count < 1) return [];
+  const idleLast = Math.ceil(
+    HERO_IDLE_PROGRESS_MAX * Math.max(0, count - 1),
+  );
+  const last = Math.min(
+    count - 1,
+    Math.max(HERO_IDLE_PRELOAD_FRAMES - 1, idleLast),
+  );
   return Array.from({ length: last + 1 }, (_, index) => index);
 }
